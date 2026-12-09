@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { Upload, FileText, Check, Loader2, Droplets, Leaf, Snowflake, Zap, Waves, ScanLine, Sparkles, AlertTriangle } from "lucide-react";
+import { Upload, FileText, Check, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,11 +11,11 @@ import { useVortex } from "./store";
 import { demoScan } from "@/lib/data";
 
 const STEPS = [
-  "Reading the bill image",
+  "Reading the bill",
   "Extracting kWh, AED and billing month",
   "Estimating the cooling share for this month",
-  "Tracing water back to Mirfa and Shuweihat desal",
-  "Computing CO2 and brine footprint",
+  "Working out the desalinated water behind it",
+  "Adding CO2 and brine",
 ];
 
 export function BillScan({ onDone }: { onDone?: () => void }) {
@@ -69,10 +69,10 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
     <div className="grid gap-5 lg:grid-cols-[420px_1fr]">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ScanLine className="h-5 w-5 text-cyan-300" /> Bill Scan
+          <CardTitle>
+            Scan a bill
           </CardTitle>
-          <CardDescription>Snap a TAQA or DEWA bill. Claude reads it, Vortex does the maths.</CardDescription>
+          <CardDescription>Take a photo of a TAQA or DEWA bill, or upload the PDF. We read the kWh, the amount and the month. The rest is arithmetic.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div
@@ -89,25 +89,25 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
             }}
             onClick={() => inputRef.current?.click()}
             className={cn(
-              "flex h-56 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border-2 border-dashed text-center transition-colors",
-              drag ? "border-cyan-400 bg-cyan-400/10" : "border-slate-700 bg-slate-950/50 hover:border-slate-500"
+              "flex h-56 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden border border-dashed text-center transition-colors",
+              drag ? "border-accent bg-accent-soft" : "border-rule bg-sand hover:border-ink-2"
             )}
           >
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="Bill preview" className="h-full w-full object-contain" />
             ) : fileName ? (
-              <div className="flex flex-col items-center gap-2 text-slate-300">
+              <div className="flex flex-col items-center gap-2 text-ink-2">
                 <FileText className="h-10 w-10" />
                 <span className="text-sm">{fileName}</span>
               </div>
             ) : (
               <>
-                <Upload className="h-10 w-10 text-slate-400" />
-                <div className="text-sm text-slate-300">
+                <Upload className="h-6 w-6 text-muted" />
+                <div className="text-sm text-ink-2">
                   Drop a bill photo or PDF here
                   <br />
-                  <span className="text-slate-500">or tap to take a photo</span>
+                  <span className="text-muted">or tap to take a photo</span>
                 </div>
               </>
             )}
@@ -133,9 +133,9 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
               void run(null);
             }}
           >
-            <Sparkles /> Use the sample TAQA bill
+            Try it with a sample TAQA bill
           </Button>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Names and account numbers are masked before anything is saved. We only keep kWh, AED and month.
           </p>
         </CardContent>
@@ -149,14 +149,14 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
                 const done = step > i;
                 const active = step === i;
                 return (
-                  <li key={s} className={cn("flex items-center gap-3 text-sm", done ? "text-white" : active ? "text-cyan-300" : "text-slate-500")}>
+                  <li key={s} className={cn("flex items-center gap-3 text-sm", done ? "text-ink" : active ? "text-accent" : "text-muted")}>
                     <span
                       className={cn(
                         "flex h-6 w-6 items-center justify-center rounded-full border",
-                        done ? "border-emerald-400 bg-emerald-400/20" : active ? "border-cyan-400" : "border-slate-700"
+                        done ? "border-good bg-[#dfeadb]" : active ? "border-accent" : "border-rule"
                       )}
                     >
-                      {done ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : active ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <span className="text-[10px]">{i + 1}</span>}
+                      {done ? <Check className="h-3.5 w-3.5 text-good" /> : active ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <span className="text-[10px]">{i + 1}</span>}
                     </span>
                     {s}
                   </li>
@@ -164,15 +164,15 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
               })}
             </ol>
             {warning && (
-              <div className="mt-4 flex items-start gap-2 rounded-lg bg-amber-500/10 p-3 text-xs text-amber-200">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {warning}
+              <div className="mt-4 flex items-start gap-2 bg-heat-soft p-3 text-xs text-heat">
+                {warning}
               </div>
             )}
           </CardContent>
         </Card>
 
         {scan && (
-          <Card className="animate-in fade-in border-cyan-400/40">
+          <Card className="animate-in">
             <CardHeader className="flex-row items-start justify-between">
               <div>
                 <CardTitle>
@@ -181,21 +181,21 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
                 <CardDescription>{scan.notes}</CardDescription>
               </div>
               <Badge variant={scan.source === "claude" ? "good" : "muted"}>
-                {scan.source === "claude" ? "Read by Claude" : "Cached read"} · {Math.round(scan.confidence * 100)}%
+                {scan.source === "claude" ? "Read by Claude" : "Sample"} · {Math.round(scan.confidence * 100)}% sure
               </Badge>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                <Stat label="Electricity" icon={<Zap className="h-3.5 w-3.5" />} value={`${fmt(scan.kwh)} kWh`} sub={`AED ${fmt(scan.amount_aed, 2)}`} />
-                <Stat label="Cooling share" tone="heat" icon={<Snowflake className="h-3.5 w-3.5" />} value={`${scan.cooling_share_pct}%`} sub={`${fmt(scan.cooling_kwh)} kWh on AC`} />
-                <Stat label="CO2" tone="good" icon={<Leaf className="h-3.5 w-3.5" />} value={`${fmt(scan.co2_kg)} kg`} sub="Abu Dhabi grid factor" />
-                <Stat label="Desal water" tone="water" icon={<Droplets className="h-3.5 w-3.5" />} value={`${fmt(scan.water_litres)} L`} sub="embedded in your cooling" />
-                <Stat label="Brine to the Gulf" tone="water" icon={<Waves className="h-3.5 w-3.5" />} value={`${fmt(scan.brine_litres)} L`} sub="near Marawah seagrass" />
-                <Stat label="Bottles" tone="water" icon={<Droplets className="h-3.5 w-3.5" />} value={fmt(Math.round(scan.water_litres / 1.5))} sub="1.5 L bottles of desal water" />
+              <div className="grid grid-cols-2 gap-y-5 md:grid-cols-3">
+                <Stat label="Electricity" value={`${fmt(scan.kwh)} kWh`} sub={`AED ${fmt(scan.amount_aed, 2)}`} />
+                <Stat label="Went to cooling" tone="heat" value={`${scan.cooling_share_pct}%`} sub={`${fmt(scan.cooling_kwh)} kWh on AC`} />
+                <Stat label="CO2" tone="good" value={`${fmt(scan.co2_kg)} kg`} sub="Abu Dhabi grid factor" />
+                <Stat label="Desalinated water" tone="water" value={`${fmt(scan.water_litres)} L`} sub="needed to run that cooling" />
+                <Stat label="Brine back to the Gulf" tone="water" value={`${fmt(scan.brine_litres)} L`} sub="discharged off Al Dhafra" />
+                <Stat label="In 1.5 L bottles" tone="water" value={fmt(Math.round(scan.water_litres / 1.5))} sub="for scale" />
               </div>
               {onDone && (
                 <Button className="mt-4 w-full" size="lg" onClick={onDone}>
-                  See it on the Live Twin →
+                  See it room by room
                 </Button>
               )}
             </CardContent>

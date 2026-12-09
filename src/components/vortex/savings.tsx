@@ -1,9 +1,7 @@
 "use client";
 import * as React from "react";
 import { CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, Area } from "recharts";
-import { BadgeCheck, Droplets, Leaf, Wallet, Zap } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Stat } from "@/components/ui/stat";
 import { fmt } from "@/lib/utils";
 import { useVortex } from "./store";
@@ -28,36 +26,34 @@ export function SavingsStatement() {
     <Card>
       <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
         <div>
-          <CardTitle className="flex items-center gap-2">
-            <BadgeCheck className="h-5 w-5 text-emerald-300" /> Savings Statement
-          </CardTitle>
+          <CardTitle>Savings statement</CardTitle>
           <CardDescription>
             Sample statement for the 5 to 18 Dec pilot window (illustrative until real meter readings arrive). Baseline adjusted for cooling degree days (IPMVP Option C, whole-meter). Heat Plan started 10 Dec.
           </CardDescription>
         </div>
-        <Badge variant="good" className="text-sm">-{pct.toFixed(1)}% verified</Badge>
+        <div className="text-right"><div className="label">Change vs baseline</div><div className="num text-[28px] font-medium text-good">−{pct.toFixed(1)}%</div></div>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label="kWh saved" icon={<Zap className="h-3.5 w-3.5" />} value={fmt(saved)} sub="9 days since the plan" tone="good" />
-          <Stat label="AED saved" icon={<Wallet className="h-3.5 w-3.5" />} value={fmt(aedSaved)} sub={`Vortex share (25%): AED ${fmt(vortexShare)}`} tone="good" />
-          <Stat label="Water saved" icon={<Droplets className="h-3.5 w-3.5" />} value={`${fmt(saved * 0.6 * 1.9)} L`} sub="desalinated, cooling part only" tone="water" />
-          <Stat label="CO2 avoided" icon={<Leaf className="h-3.5 w-3.5" />} value={`${fmt(saved * 0.42)} kg`} sub="Scope 2" tone="good" />
+        <div className="grid grid-cols-2 gap-y-5 lg:grid-cols-4">
+          <Stat label="kWh saved" value={fmt(saved)} sub="9 days since the plan" tone="good" />
+          <Stat label="AED saved" value={fmt(aedSaved)} sub={`Vortex share (25%): AED ${fmt(vortexShare)}`} tone="good" />
+          <Stat label="Water saved" value={`${fmt(saved * 0.6 * 1.9)} L`} sub="desalinated, cooling part only" tone="water" />
+          <Stat label="CO2 avoided" value={`${fmt(saved * 0.42)} kg`} sub="Scope 2" tone="good" />
         </div>
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ left: -4, right: 10 }}>
-              <CartesianGrid stroke="#1e293b" vertical={false} />
-              <XAxis dataKey="day" stroke="#94a3b8" fontSize={11} />
-              <YAxis stroke="#94a3b8" fontSize={11} unit=" kWh" width={70} />
-              <Tooltip contentStyle={{ background: "#020617", border: "1px solid #334155", borderRadius: 10, color: "#fff" }} />
-              <Legend wrapperStyle={{ color: "#cbd5e1", fontSize: 12 }} />
-              <Area type="monotone" dataKey="Baseline" stroke="#94a3b8" strokeDasharray="5 4" fill="#94a3b8" fillOpacity={0.08} name="Weather-adjusted baseline" />
-              <Line type="monotone" dataKey="Actual" stroke="#34d399" strokeWidth={3} dot={{ r: 3 }} name="Actual meter" />
+              <CartesianGrid stroke="#e9e2d5" vertical={false} />
+              <XAxis dataKey="day" stroke="#ddd4c4" tick={{ fontSize: 11, fill: "#7a7064" }} />
+              <YAxis stroke="#ddd4c4" tick={{ fontSize: 11, fill: "#7a7064" }} unit=" kWh" width={70} />
+              <Tooltip contentStyle={{ background: "#fbf9f4", border: "1px solid #ddd4c4", borderRadius: 2, color: "#1d1a16", fontSize: 12 }} />
+              <Legend wrapperStyle={{ color: "#3d372f", fontSize: 12 }} />
+              <Area isAnimationActive={false} type="monotone" dataKey="Baseline" stroke="#7a7064" strokeDasharray="5 4" fill="#7a7064" fillOpacity={0.06} name="Weather-adjusted baseline" />
+              <Line isAnimationActive={false} type="monotone" dataKey="Actual" stroke="#0e4f52" strokeWidth={2.5} dot={{ r: 2.5, fill: "#0e4f52" }} name="Actual meter" />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           Readings: daily meter photos from the owner via WhatsApp. Statement is signed by Vortex and the site owner and becomes the
           invoice basis for the 25% shared-savings fee.
         </p>

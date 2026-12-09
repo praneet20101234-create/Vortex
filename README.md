@@ -1,4 +1,4 @@
-# Vortex · Cool less, save water
+# Vortex
 
 **Tatweer Edition 2 · Environment track · Al Dhafra, UAE**
 
@@ -10,17 +10,17 @@ Vortex turns a building's electricity bill into a clear picture of how much of i
 
 | Screen | What it does | Key |
 |---|---|---|
-| **Live Twin** | 3D building, every room coloured by wasted cooling. Drag the setpoint, toggle night setback or west shading, and watch AED, kWh, desal water and CO2 update. Click a room for its cause. | `1` |
-| **Bill Scan** | Upload a bill photo or PDF. Claude vision extracts kWh, AED and month; the server computes cooling share, water, brine and CO2 from fixed factors. Step-by-step progress. | `2` |
-| **Power Plant View** | 24-hour load curve (cooling vs other) and 12 months of bills, plus the **Bill Surprise Alert**. | `3` |
-| **Zone Ranking** | Rooms ranked by waste score with the cause and the AED a fix is worth. | `4` |
+| **Building (Live Twin)** | 3D building, every room coloured by wasted cooling. Drag the setpoint, toggle night setback or west shading, and watch AED, kWh, desal water and CO2 update. Click a room for its cause. | `1` |
+| **Scan a bill** | Upload a bill photo or PDF. Claude vision extracts kWh, AED and month; the server computes cooling share, water, brine and CO2 from fixed factors. Step-by-step progress. | `2` |
+| **Load (Power Plant View)** | 24-hour load curve (cooling vs other) and 12 months of bills, plus the **Bill Surprise Alert**. | `3` |
+| **Rooms (Zone Ranking)** | Rooms ranked by waste score with the cause and the AED a fix is worth. | `4` |
 | **Heat Plan** | WhatsApp-style weekly plan for owner or tenant, English or Arabic. | `5` |
 | **Savings Statement** | Baseline vs actual, adjusted for cooling degree days (IPMVP Option C). | `6` |
 | **Ledger** | Decree-Law 11 (2024) ready Scope 2 report with water and brine, export to PDF. | `7` |
-| **Ask Vortex** | One chatbot, two voices: money for the owner, comfort for the tenant. Streams answers, answers Arabic in Arabic. | `8` |
+| **Ask** | One chatbot, two voices: money for the owner, comfort for the tenant. Streams answers, answers Arabic in Arabic. | `8` |
 | **Desert Drop** | Header counter of desalinated water saved across all Vortex buildings. | |
 
-**Demo Mode:** press `Ctrl+Shift+D` (or `Cmd+Shift+D`), or open `/?demo=1`. The dot in the top right turns amber and every AI call uses cached answers instantly with no network. The app also falls back to cached answers automatically if the API key is missing or the network drops.
+**Demo Mode:** press `Ctrl+Shift+D` (or `Cmd+Shift+D`), or open `/?demo=1`. The dot next to the logo turns amber and every AI call uses cached answers instantly with no network. The app also falls back to cached answers automatically if the API key is missing or the network drops.
 
 Deep links: `/?tab=scan`, `/?tab=plan`, `/?tab=ledger`, and so on.
 

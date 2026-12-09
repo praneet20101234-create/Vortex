@@ -1,23 +1,29 @@
 "use client";
 import * as React from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Edges, Html } from "@react-three/drei";
+import { OrbitControls, Edges, Html, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import type { Zone } from "@/lib/types";
 
 export type ZoneView = Zone & { heat: number };
 
-const COLD = new THREE.Color("#22d3ee");
-const MID = new THREE.Color("#facc15");
-const HOT = new THREE.Color("#ef4444");
+// Muted architectural ramp: limestone -> ochre -> terracotta
+const STONE = new THREE.Color("#dcd6ca");
+const OCHRE = new THREE.Color("#d6a465");
+const CLAY = new THREE.Color("#a8471f");
 
 export function heatColor(heat: number) {
   const h = Math.max(0, Math.min(1, heat));
   const c = new THREE.Color();
-  if (h < 0.5) c.lerpColors(COLD, MID, h / 0.5);
-  else c.lerpColors(MID, HOT, (h - 0.5) / 0.5);
+  if (h < 0.5) c.lerpColors(STONE, OCHRE, h / 0.5);
+  else c.lerpColors(OCHRE, CLAY, (h - 0.5) / 0.5);
   return c;
 }
+
+const W = 1.8;
+const H = 1.15;
+const D = 2.6;
+const FLOOR = 1.28;
 
 function ZoneBox({
   zone,
@@ -30,56 +36,46 @@ function ZoneBox({
   selected: boolean;
   onSelect: (id: string) => void;
 }) {
-  const ref = React.useRef<THREE.Mesh>(null);
   const mat = React.useRef<THREE.MeshStandardMaterial>(null);
   const target = React.useMemo(() => heatColor(zone.heat), [zone.heat]);
-  const w = 1.8;
-  const x = (zone.col - (cols - 1) / 2) * (w + 0.08);
-  const y = zone.floor * 1.25 + 0.6;
+  const x = (zone.col - (cols - 1) / 2) * (W + 0.04);
+  const y = zone.floor * FLOOR + H / 2 + 0.06;
 
-  useFrame((state) => {
-    if (!mat.current) return;
-    mat.current.color.lerp(target, 0.08);
-    mat.current.emissive.lerp(target, 0.08);
-    const pulse = zone.heat > 0.65 ? 0.55 + 0.3 * Math.sin(state.clock.elapsedTime * 4) : 0.35;
-    mat.current.emissiveIntensity = selected ? 0.8 : pulse;
-    if (ref.current) {
-      const s = selected ? 1.04 : 1;
-      ref.current.scale.lerp(new THREE.Vector3(s, s, s), 0.2);
-    }
+  useFrame(() => {
+    mat.current?.color.lerp(target, 0.1);
   });
 
   return (
-    <mesh
-      ref={ref}
-      position={[x, y, 0]}
-      onClick={(e) => {
-        e.stopPropagation();
-        onSelect(zone.id);
-      }}
-      onPointerOver={() => (document.body.style.cursor = "pointer")}
-      onPointerOut={() => (document.body.style.cursor = "default")}
-    >
-      <boxGeometry args={[w, 1.15, 2.6]} />
-      <meshStandardMaterial ref={mat} color={target} emissive={target} transparent opacity={0.9} roughness={0.35} metalness={0.05} />
-      <Edges color={selected ? "#ffffff" : "#0f172a"} />
-      <Html center distanceFactor={9} position={[0, 0, 1.35]} style={{ pointerEvents: "none" }}>
-        <div className="whitespace-nowrap rounded-md bg-slate-950/80 px-1.5 py-0.5 text-[10px] font-bold text-white">
-          {zone.id} · {zone.tempC.toFixed(1)}°
+    <group position={[x, y, 0]}>
+      <mesh
+        castShadow
+        receiveShadow
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(zone.id);
+        }}
+        onPointerOver={() => (document.body.style.cursor = "pointer")}
+        onPointerOut={() => (document.body.style.cursor = "default")}
+      >
+        <boxGeometry args={[W, H, D]} />
+        <meshStandardMaterial ref={mat} color={target} roughness={0.9} metalness={0} />
+        <Edges color={selected ? "#1d1a16" : "#8c8172"} lineWidth={selected ? 2 : 1} />
+      </mesh>
+      {/* glazing band on the street face */}
+      <mesh position={[0, 0.08, D / 2 + 0.006]}>
+        <planeGeometry args={[W * 0.78, H * 0.42]} />
+        <meshStandardMaterial color="#2f3b3d" roughness={0.2} metalness={0.3} transparent opacity={0.75} />
+      </mesh>
+      <Html center distanceFactor={9} position={[0, -0.36, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
+        <div
+          style={{ fontFamily: "var(--font-plex-mono)" }}
+          className="whitespace-nowrap bg-[#fbf9f4] px-1 text-[10px] font-medium text-[#1d1a16] shadow-sm"
+        >
+          {zone.id} {zone.tempC.toFixed(1)}°
         </div>
       </Html>
-    </mesh>
+    </group>
   );
-}
-
-function Sun() {
-  const ref = React.useRef<THREE.DirectionalLight>(null);
-  useFrame((state) => {
-    if (!ref.current) return;
-    const t = state.clock.elapsedTime * 0.15;
-    ref.current.position.set(Math.cos(t) * 10, 8, Math.sin(t) * 10);
-  });
-  return <directionalLight ref={ref} intensity={1.6} color="#fff1d6" castShadow />;
 }
 
 export default function TwinCanvas({
@@ -97,41 +93,54 @@ export default function TwinCanvas({
   onSelect: (id: string | null) => void;
   shadeWest: boolean;
 }) {
-  const width = cols * 1.88;
+  const width = cols * (W + 0.04);
+  const height = floors * FLOOR;
   return (
-    <Canvas camera={{ position: [6, 4.2, 6.5], fov: 40 }} onPointerMissed={() => onSelect(null)} dpr={[1, 2]}>
-      <color attach="background" args={["#020617"]} />
-      <fog attach="fog" args={["#020617", 16, 34]} />
-      <ambientLight intensity={0.35} />
-      <Sun />
-      <group position={[0, -floors * 0.6, 0]}>
+    <Canvas shadows camera={{ position: [6.5, 4.6, 7], fov: 38 }} onPointerMissed={() => onSelect(null)} dpr={[1, 2]}>
+      <color attach="background" args={["#e4dac8"]} />
+      <fog attach="fog" args={["#e4dac8", 14, 30]} />
+      <hemisphereLight args={["#fff8ec", "#c9b89a", 0.9]} />
+      <directionalLight
+        position={[-6, 9, 5]}
+        intensity={1.8}
+        color="#fff3df"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-10}
+        shadow-camera-right={10}
+        shadow-camera-top={10}
+        shadow-camera-bottom={-10}
+      />
+      <group position={[0, -height / 2, 0]}>
         {zones.map((z) => (
           <ZoneBox key={z.id} zone={z} cols={cols} selected={selected === z.id} onSelect={onSelect} />
         ))}
-        {/* roof */}
-        <mesh position={[0, floors * 1.25 + 0.1, 0]}>
-          <boxGeometry args={[width + 0.3, 0.12, 2.9]} />
-          <meshStandardMaterial color="#334155" />
-        </mesh>
+        {/* floor slabs and roof parapet */}
+        {Array.from({ length: floors + 1 }).map((_, i) => (
+          <mesh key={i} position={[0, i * FLOOR + 0.03, 0]} castShadow receiveShadow>
+            <boxGeometry args={[width + 0.24, 0.07, D + 0.24]} />
+            <meshStandardMaterial color="#efeae0" roughness={1} />
+          </mesh>
+        ))}
         {/* west shade fins */}
         {shadeWest && (
-          <group position={[-width / 2 - 0.35, floors * 0.62, 0]}>
-            {Array.from({ length: 6 }).map((_, i) => (
-              <mesh key={i} position={[0, 0, -1.25 + i * 0.5]}>
-                <boxGeometry args={[0.06, floors * 1.25, 0.32]} />
-                <meshStandardMaterial color="#e2e8f0" />
+          <group position={[-width / 2 - 0.28, height / 2, 0]}>
+            {Array.from({ length: 7 }).map((_, i) => (
+              <mesh key={i} position={[0, 0, -1.2 + i * 0.4]} castShadow>
+                <boxGeometry args={[0.36, height, 0.04]} />
+                <meshStandardMaterial color="#d8cfbe" roughness={1} />
               </mesh>
             ))}
           </group>
         )}
-        {/* desert ground */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
-          <circleGeometry args={[14, 64]} />
-          <meshStandardMaterial color="#5a3d1c" roughness={1} />
+        {/* ground */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+          <planeGeometry args={[60, 60]} />
+          <meshStandardMaterial color="#e4dac8" roughness={1} />
         </mesh>
-        <gridHelper args={[28, 28, "#7c5a2b", "#6b4a22"]} position={[0, 0.005, 0]} />
+        <ContactShadows position={[0, 0.01, 0]} opacity={0.35} scale={16} blur={2.4} far={6} />
       </group>
-      <OrbitControls autoRotate autoRotateSpeed={0.6} enablePan={false} minDistance={6} maxDistance={18} maxPolarAngle={1.45} />
+      <OrbitControls autoRotate autoRotateSpeed={0.25} enablePan={false} minDistance={6} maxDistance={16} maxPolarAngle={1.4} />
     </Canvas>
   );
 }

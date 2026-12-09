@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { FileCheck2, Printer, ShieldCheck, Droplets, Leaf, Waves, Zap } from "lucide-react";
+import { Printer } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -31,32 +31,29 @@ export function Ledger() {
       <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <FileCheck2 className="h-5 w-5 text-emerald-300" />
-            <CardTitle>Vortex Ledger · 2026</CardTitle>
-            <Badge variant="good">
-              <ShieldCheck className="h-3 w-3" /> Decree-Law 11 ready
-            </Badge>
+                        <CardTitle>Emissions and water ledger, 2026</CardTitle>
+            <Badge variant="good">Decree-Law 11/2024</Badge>
           </div>
           <CardDescription className="mt-1">
-            {building.name}, {building.area}. Scope 2 emissions plus the water and brine hidden in cooling, aligned to UAE
-            Federal Decree-Law No. 11 of 2024 on reducing climate change effects (emissions measurement and reporting).
+            {building.name}, {building.area}. Scope 2 emissions from the bills, plus the water and brine behind the cooling. Laid out for reporting under Federal
+            Decree-Law No. 11 of 2024 on reducing the effects of climate change.
           </CardDescription>
         </div>
         <Button variant="secondary" onClick={() => window.print()} className="print:hidden">
-          <Printer /> Export PDF
+          <Printer /> Save as PDF
         </Button>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label="Electricity" icon={<Zap className="h-3.5 w-3.5" />} value={`${fmt(tot.kwh / 1000, 1)} MWh`} sub={`AED ${fmt(tot.aed)}`} />
-          <Stat label="Scope 2 CO2e" tone="good" icon={<Leaf className="h-3.5 w-3.5" />} value={`${fmt(tot.co2 / 1000, 1)} t`} sub={`${FACTORS.co2KgPerKwh} kg/kWh grid factor`} />
-          <Stat label="Desal water in cooling" tone="water" icon={<Droplets className="h-3.5 w-3.5" />} value={`${fmt(tot.water / 1000, 0)} m³`} sub={`${FACTORS.waterLitresPerKwh} L per cooling kWh`} />
-          <Stat label="Brine to the Gulf" tone="water" icon={<Waves className="h-3.5 w-3.5" />} value={`${fmt(tot.brine / 1000, 0)} m³`} sub={`${FACTORS.brineLitresPerLitre} L per L desal`} />
+        <div className="grid grid-cols-2 gap-y-5 lg:grid-cols-4">
+          <Stat label="Electricity" value={`${fmt(tot.kwh / 1000, 1)} MWh`} sub={`AED ${fmt(tot.aed)}`} />
+          <Stat label="Scope 2 CO2e" tone="good" value={`${fmt(tot.co2 / 1000, 1)} t`} sub={`${FACTORS.co2KgPerKwh} kg/kWh grid factor`} />
+          <Stat label="Desalinated water" tone="water" value={`${fmt(tot.water / 1000, 0)} m³`} sub={`${FACTORS.waterLitresPerKwh} L per cooling kWh`} />
+          <Stat label="Brine to the Gulf" tone="water" value={`${fmt(tot.brine / 1000, 0)} m³`} sub={`${FACTORS.brineLitresPerLitre} L per L desal`} />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="border-b border-slate-800 text-right text-xs uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-rule text-right text-xs uppercase tracking-wider text-muted">
                 <th className="py-2 text-left">Month</th>
                 <th className="py-2">kWh</th>
                 <th className="py-2">Cooling %</th>
@@ -66,31 +63,31 @@ export function Ledger() {
                 <th className="py-2">Brine L</th>
               </tr>
             </thead>
-            <tbody className="tabular-nums">
+            <tbody className="num text-[13px]">
               {rows.map((r) => (
-                <tr key={r.month} className="border-b border-slate-800/60 text-right text-slate-200">
-                  <td className="py-2 text-left font-semibold text-white">{r.month}</td>
+                <tr key={r.month} className="border-b border-rule text-right text-ink">
+                  <td className="py-2 text-left font-semibold text-ink">{r.month}</td>
                   <td>{fmt(r.kwh)}</td>
                   <td>{r.coolingPct}%</td>
                   <td>{fmt(r.aed)}</td>
                   <td>{fmt(r.co2)}</td>
-                  <td className="text-sky-300">{fmt(r.water)}</td>
-                  <td className="text-sky-300">{fmt(r.brine)}</td>
+                  <td className="text-water">{fmt(r.water)}</td>
+                  <td className="text-water">{fmt(r.brine)}</td>
                 </tr>
               ))}
-              <tr className="text-right font-bold text-white">
+              <tr className="text-right font-bold text-ink">
                 <td className="py-2 text-left">Total</td>
                 <td>{fmt(tot.kwh)}</td>
                 <td />
                 <td>{fmt(tot.aed)}</td>
                 <td>{fmt(tot.co2)}</td>
-                <td className="text-sky-300">{fmt(tot.water)}</td>
-                <td className="text-sky-300">{fmt(tot.brine)}</td>
+                <td className="text-water">{fmt(tot.water)}</td>
+                <td className="text-water">{fmt(tot.brine)}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           Method: kWh from utility bills read by Claude and checked by the owner. CO2e = kWh × grid factor. Water = cooling kWh × water
           factor, traced to the Mirfa and Shuweihat desalination plants serving Al Dhafra. Factors and sources: docs/problem.md.
         </p>

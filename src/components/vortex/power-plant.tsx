@@ -1,96 +1,110 @@
 "use client";
 import * as React from "react";
-import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from "recharts";
-import { Factory, Gauge, Snowflake, Zap, Droplets } from "lucide-react";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Stat } from "@/components/ui/stat";
 import { fmt } from "@/lib/utils";
 import { useVortex, useWhatIf } from "./store";
 import { BillSurpriseAlert } from "./bill-alert";
 
-const tooltipStyle = {
-  contentStyle: { background: "#020617", border: "1px solid #334155", borderRadius: 10, color: "#fff" },
-  labelStyle: { color: "#94a3b8" },
+export const CHART = {
+  cooling: "#a8471f",
+  other: "#8aa5a3",
+  grid: "#e9e2d5",
+  axis: "#7a7064",
+  tooltip: {
+    contentStyle: { background: "#fbf9f4", border: "1px solid #ddd4c4", borderRadius: 2, color: "#1d1a16", fontSize: 12 },
+    labelStyle: { color: "#7a7064" },
+  },
+  tick: { fontSize: 11, fill: "#7a7064", fontFamily: "var(--font-plex-mono)" },
 };
+
+function Key({ color, label }: { color: string; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
+      <span className="h-2.5 w-2.5" style={{ background: color }} />
+      {label}
+    </span>
+  );
+}
 
 export function PowerPlantView() {
   const { building } = useVortex();
   const w = useWhatIf();
-  const peak = Math.max(...building.hourlyKw.map((h) => h.cooling + h.base));
+  const peakHour = building.hourlyKw.reduce((a, h) => (h.cooling + h.base > a.cooling + a.base ? h : a));
+  const peak = peakHour.cooling + peakHour.base;
   const dailyKwh = building.hourlyKw.reduce((s, h) => s + h.cooling + h.base, 0);
   const coolingDaily = building.hourlyKw.reduce((s, h) => s + h.cooling, 0);
-  // Desal plants use ~4 kWh per m3 for RO; we show the inverse link: homes per plant-hour equivalent
   const annual = building.monthlyKwh.reduce((s, m) => s + m.kwh, 0);
+  const annualAed = building.monthlyKwh.reduce((s, m) => s + m.aed, 0);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <BillSurpriseAlert />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Peak load today" icon={<Gauge className="h-3.5 w-3.5" />} value={`${fmt(peak, 1)} kW`} sub="at 15:00, sun on west façade" tone="heat" />
-        <Stat label="Cooling share" icon={<Snowflake className="h-3.5 w-3.5" />} value={`${Math.round((coolingDaily / dailyKwh) * 100)}%`} sub={`${fmt(coolingDaily)} of ${fmt(dailyKwh)} kWh today`} />
-        <Stat label="Annual use" icon={<Zap className="h-3.5 w-3.5" />} value={`${fmt(annual / 1000, 0)} MWh`} sub={`AED ${fmt(building.monthlyKwh.reduce((s, m) => s + m.aed, 0))}/yr`} />
-        <Stat label="Water in your AC" icon={<Droplets className="h-3.5 w-3.5" />} tone="water" value={`${fmt((w.coolingKwh * 1.9) / 1000, 1)} m³`} sub="desalinated, this month" />
-      </div>
+      <Card>
+        <CardContent className="grid grid-cols-2 gap-y-5 py-5 lg:grid-cols-4">
+          <Stat label="Peak today" value={`${fmt(peak, 1)} kW`} sub={`at ${peakHour.hour}`} tone="heat" />
+          <Stat label="Cooling today" value={`${Math.round((coolingDaily / dailyKwh) * 100)}%`} sub={`${fmt(coolingDaily)} of ${fmt(dailyKwh)} kWh`} />
+          <Stat label="Last 12 months" value={`${fmt(annual / 1000, 1)} MWh`} sub={`AED ${fmt(annualAed)}`} />
+          <Stat label="Water behind the AC" value={`${fmt((w.coolingKwh * 1.9) / 1000, 1)} m³`} sub="this month, desalinated" tone="water" />
+        </CardContent>
+      </Card>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Factory className="h-5 w-5 text-orange-300" /> Your building as a power plant
-            </CardTitle>
-            <CardDescription>Every kW here is a kW a gas turbine and a desal plant must run for. Today, hour by hour.</CardDescription>
+            <CardTitle>Today, hour by hour</CardTitle>
+            <CardDescription>Every kilowatt here has to be generated, and most of it comes from plants that also desalinate water.</CardDescription>
           </CardHeader>
-          <CardContent className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={building.hourlyKw} margin={{ left: -10, right: 10 }}>
-                <defs>
-                  <linearGradient id="cool" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#f97316" stopOpacity={0.9} />
-                    <stop offset="100%" stopColor="#f97316" stopOpacity={0.15} />
-                  </linearGradient>
-                  <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#22d3ee" stopOpacity={0.8} />
-                    <stop offset="100%" stopColor="#22d3ee" stopOpacity={0.1} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke="#1e293b" vertical={false} />
-                <XAxis dataKey="hour" stroke="#94a3b8" fontSize={11} interval={3} />
-                <YAxis stroke="#94a3b8" fontSize={11} unit=" kW" />
-                <Tooltip {...tooltipStyle} />
-                <Legend wrapperStyle={{ color: "#cbd5e1", fontSize: 12 }} />
-                <Area type="monotone" dataKey="base" name="Lights, plugs, kitchen" stackId="1" stroke="#22d3ee" fill="url(#base)" />
-                <Area type="monotone" dataKey="cooling" name="Cooling" stackId="1" stroke="#f97316" fill="url(#cool)" />
-              </AreaChart>
-            </ResponsiveContainer>
+          <CardContent>
+            <div className="mb-2 flex gap-4">
+              <Key color={CHART.cooling} label="Cooling" />
+              <Key color={CHART.other} label="Lights, plugs, kitchen" />
+            </div>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={building.hourlyKw} margin={{ left: -12, right: 8, top: 4 }}>
+                  <CartesianGrid stroke={CHART.grid} vertical={false} />
+                  <XAxis dataKey="hour" tick={CHART.tick} stroke={CHART.grid} interval={3} />
+                  <YAxis tick={CHART.tick} stroke={CHART.grid} unit=" kW" />
+                  <Tooltip {...CHART.tooltip} />
+                  <Area isAnimationActive={false} type="monotone" dataKey="base" name="Other" stackId="1" stroke={CHART.other} fill={CHART.other} fillOpacity={0.55} />
+                  <Area isAnimationActive={false} type="monotone" dataKey="cooling" name="Cooling" stackId="1" stroke={CHART.cooling} fill={CHART.cooling} fillOpacity={0.75} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>12 months of bills</CardTitle>
-            <CardDescription>Cooling drives the summer spike. Winter is the cheap month to fix it.</CardDescription>
+            <CardTitle>Twelve months of bills</CardTitle>
+            <CardDescription>Summer is mostly air conditioning. Winter is when it is cheapest to fix.</CardDescription>
           </CardHeader>
-          <CardContent className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={building.monthlyKwh.map((m) => ({
-                  month: m.month,
-                  Cooling: Math.round((m.kwh * m.coolingPct) / 100),
-                  Other: Math.round((m.kwh * (100 - m.coolingPct)) / 100),
-                }))}
-                margin={{ left: -4, right: 10 }}
-              >
-                <CartesianGrid stroke="#1e293b" vertical={false} />
-                <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} />
-                <YAxis stroke="#94a3b8" fontSize={11} />
-                <Tooltip {...tooltipStyle} cursor={{ fill: "#1e293b" }} />
-                <Legend wrapperStyle={{ color: "#cbd5e1", fontSize: 12 }} />
-                <Bar dataKey="Other" stackId="a" fill="#22d3ee" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="Cooling" stackId="a" fill="#f97316" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <CardContent>
+            <div className="mb-2 flex gap-4">
+              <Key color={CHART.cooling} label="Cooling kWh" />
+              <Key color={CHART.other} label="Everything else" />
+            </div>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={building.monthlyKwh.map((m) => ({
+                    month: m.month,
+                    Cooling: Math.round((m.kwh * m.coolingPct) / 100),
+                    Other: Math.round((m.kwh * (100 - m.coolingPct)) / 100),
+                  }))}
+                  margin={{ left: -4, right: 8, top: 4 }}
+                >
+                  <CartesianGrid stroke={CHART.grid} vertical={false} />
+                  <XAxis dataKey="month" tick={CHART.tick} stroke={CHART.grid} />
+                  <YAxis tick={CHART.tick} stroke={CHART.grid} />
+                  <Tooltip {...CHART.tooltip} cursor={{ fill: "#e9e2d5" }} />
+                  <Bar isAnimationActive={false} dataKey="Other" stackId="a" fill={CHART.other} />
+                  <Bar isAnimationActive={false} dataKey="Cooling" stackId="a" fill={CHART.cooling} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
       </div>

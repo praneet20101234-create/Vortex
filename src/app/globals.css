@@ -1,29 +1,51 @@
 @import "tailwindcss";
 
-:root {
-  --background: #020617;
-  --foreground: #f1f5f9;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-sand: #f3eee5;
+  --color-paper: #fbf9f4;
+  --color-ink: #1d1a16;
+  --color-ink-2: #3d372f;
+  --color-muted: #7a7064;
+  --color-rule: #ddd4c4;
+  --color-rule-2: #e9e2d5;
+  --color-accent: #0e4f52;
+  --color-accent-soft: #dce9e6;
+  --color-heat: #a8471f;
+  --color-heat-soft: #f4e0d4;
+  --color-good: #2f6a3b;
+  --color-water: #24577a;
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-display: var(--font-fraunces);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--color-sand);
+  color: var(--color-ink);
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-feature-settings: "tnum" 1;
+}
+
+.num {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
 @keyframes vortex-fade-in {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animate-in { animation: vortex-fade-in 0.45s ease-out both; }
+.animate-in { animation: vortex-fade-in 0.35s ease-out both; }
 
 @media print {
-  body { background: #fff; color: #000; }
+  body { background: #fff; }
 }

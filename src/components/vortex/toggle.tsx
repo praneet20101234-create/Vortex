@@ -13,26 +13,17 @@ export function Toggle({
   hint?: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors",
-        checked ? "border-cyan-400/60 bg-cyan-400/10" : "border-slate-800 bg-slate-950/50 hover:border-slate-700"
-      )}
-    >
+    <label className="flex cursor-pointer items-start gap-3 border-t border-rule-2 py-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 h-4 w-4 shrink-0 accent-[#0e4f52]"
+      />
       <span>
-        <span className="block text-sm font-semibold text-white">{label}</span>
-        {hint && <span className="block text-xs text-slate-400">{hint}</span>}
+        <span className={cn("block text-sm font-medium", checked ? "text-accent" : "text-ink")}>{label}</span>
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
       </span>
-      <span className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-cyan-400" : "bg-slate-700")}>
-        <span
-          className={cn(
-            "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all",
-            checked ? "left-[22px]" : "left-0.5"
-          )}
-        />
-      </span>
-    </button>
+    </label>
   );
 }
