@@ -34,6 +34,10 @@ npm run dev                  # http://localhost:3000
 
 Deploy: import the repo on [Vercel](https://vercel.com/new), add `ANTHROPIC_API_KEY` as an environment variable, deploy. Without the key the app still runs on cached responses.
 
+## One-file offline demo
+
+`npm run build:demo` writes `dist/vortex-demo.html`: the whole app in one file (fonts included), Demo Mode on, no server and no internet needed. Double-click it to open. Use it as the stage backup.
+
 ## How it is built
 
 - Next.js 15 (App Router) + TypeScript, Tailwind CSS v4, shadcn-style UI components, Lucide icons

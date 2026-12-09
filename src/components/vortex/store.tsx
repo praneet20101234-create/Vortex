@@ -31,7 +31,8 @@ export function VortexProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("demo") === "1";
     const stored = window.localStorage.getItem("vortex-demo") === "1";
-    setDemoModeState(fromUrl || stored);
+    const staticBuild = (window as unknown as { __VORTEX_STATIC__?: boolean }).__VORTEX_STATIC__ === true;
+    setDemoModeState(staticBuild || fromUrl || stored);
   }, []);
 
   const setDemoMode = React.useCallback((v: boolean) => {
