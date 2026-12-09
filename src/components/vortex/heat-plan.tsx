@@ -112,7 +112,7 @@ export function HeatPlan() {
               ["03", "We check the meter", "The next reading goes into the savings statement."],
             ].map(([n, t, d]) => (
               <div key={n} className="border-t-2 border-accent pt-2">
-                <div className="num text-sm text-accent">{n}</div>
+                <div className="num text-sm text-accent-ink">{n}</div>
                 <div className="text-sm font-semibold text-ink">{t}</div>
                 <div className="text-xs text-muted">{d}</div>
               </div>

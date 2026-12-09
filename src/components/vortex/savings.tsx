@@ -43,13 +43,13 @@ export function SavingsStatement() {
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ left: -4, right: 10 }}>
-              <CartesianGrid stroke="#e9e2d5" vertical={false} />
-              <XAxis dataKey="day" stroke="#ddd4c4" tick={{ fontSize: 11, fill: "#7a7064" }} />
-              <YAxis stroke="#ddd4c4" tick={{ fontSize: 11, fill: "#7a7064" }} unit=" kWh" width={70} />
-              <Tooltip contentStyle={{ background: "#fbf9f4", border: "1px solid #ddd4c4", borderRadius: 2, color: "#1d1a16", fontSize: 12 }} />
-              <Legend wrapperStyle={{ color: "#3d372f", fontSize: 12 }} />
-              <Area isAnimationActive={false} type="monotone" dataKey="Baseline" stroke="#7a7064" strokeDasharray="5 4" fill="#7a7064" fillOpacity={0.06} name="Weather-adjusted baseline" />
-              <Line isAnimationActive={false} type="monotone" dataKey="Actual" stroke="#0e4f52" strokeWidth={2.5} dot={{ r: 2.5, fill: "#0e4f52" }} name="Actual meter" />
+              <CartesianGrid stroke="#e3f0ec" vertical={false} />
+              <XAxis dataKey="day" stroke="#c6ded6" tick={{ fontSize: 11, fill: "#5f7682" }} />
+              <YAxis stroke="#c6ded6" tick={{ fontSize: 11, fill: "#5f7682" }} unit=" kWh" width={70} />
+              <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #c6ded6", borderRadius: 2, color: "#102b3f", fontSize: 12 }} />
+              <Legend wrapperStyle={{ color: "#33505f", fontSize: 12 }} />
+              <Area isAnimationActive={false} type="monotone" dataKey="Baseline" stroke="#102b3f" strokeDasharray="5 4" fill="#d9f0e9" fillOpacity={0.6} name="Weather-adjusted baseline" />
+              <Line isAnimationActive={false} type="monotone" dataKey="Actual" stroke="#20bfa9" strokeWidth={3} dot={{ r: 3, fill: "#20bfa9" }} name="Actual meter" />
             </ComposedChart>
           </ResponsiveContainer>
         </div>

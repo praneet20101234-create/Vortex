@@ -7,10 +7,10 @@ import type { Zone } from "@/lib/types";
 
 export type ZoneView = Zone & { heat: number };
 
-// Muted architectural ramp: limestone -> ochre -> terracotta
-const STONE = new THREE.Color("#dcd6ca");
-const OCHRE = new THREE.Color("#d6a465");
-const CLAY = new THREE.Color("#a8471f");
+// Muted ramp: mist green (fine) -> sand -> clay (wasting)
+const STONE = new THREE.Color("#d9f0e9");
+const OCHRE = new THREE.Color("#e3c9a3");
+const CLAY = new THREE.Color("#b0603a");
 
 export function heatColor(heat: number) {
   const h = Math.max(0, Math.min(1, heat));
@@ -59,7 +59,7 @@ function ZoneBox({
       >
         <boxGeometry args={[W, H, D]} />
         <meshStandardMaterial ref={mat} color={target} roughness={0.9} metalness={0} />
-        <Edges color={selected ? "#1d1a16" : "#8c8172"} lineWidth={selected ? 2 : 1} />
+        <Edges color={selected ? "#20bfa9" : "#6f8a95"} lineWidth={selected ? 2 : 1} />
       </mesh>
       {/* glazing band on the street face */}
       <mesh position={[0, 0.08, D / 2 + 0.006]}>
@@ -69,7 +69,7 @@ function ZoneBox({
       <Html center distanceFactor={9} position={[0, -0.36, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
         <div
           style={{ fontFamily: "var(--font-plex-mono)" }}
-          className="whitespace-nowrap bg-[#fbf9f4] px-1 text-[10px] font-medium text-[#1d1a16] shadow-sm"
+          className="whitespace-nowrap bg-white px-1 text-[10px] font-medium text-[#102b3f]"
         >
           {zone.id} {zone.tempC.toFixed(1)}°
         </div>
@@ -97,13 +97,13 @@ export default function TwinCanvas({
   const height = floors * FLOOR;
   return (
     <Canvas shadows camera={{ position: [6.5, 4.6, 7], fov: 38 }} onPointerMissed={() => onSelect(null)} dpr={[1, 2]}>
-      <color attach="background" args={["#e4dac8"]} />
-      <fog attach="fog" args={["#e4dac8", 14, 30]} />
-      <hemisphereLight args={["#fff8ec", "#c9b89a", 0.9]} />
+      <color attach="background" args={["#102b3f"]} />
+      <fog attach="fog" args={["#102b3f", 14, 30]} />
+      <hemisphereLight args={["#f4fbf9", "#36566a", 1.0]} />
       <directionalLight
         position={[-6, 9, 5]}
         intensity={1.8}
-        color="#fff3df"
+        color="#ffffff"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-10}
@@ -119,7 +119,7 @@ export default function TwinCanvas({
         {Array.from({ length: floors + 1 }).map((_, i) => (
           <mesh key={i} position={[0, i * FLOOR + 0.03, 0]} castShadow receiveShadow>
             <boxGeometry args={[width + 0.24, 0.07, D + 0.24]} />
-            <meshStandardMaterial color="#efeae0" roughness={1} />
+            <meshStandardMaterial color="#e8f3ef" roughness={1} />
           </mesh>
         ))}
         {/* west shade fins */}
@@ -128,7 +128,7 @@ export default function TwinCanvas({
             {Array.from({ length: 7 }).map((_, i) => (
               <mesh key={i} position={[0, 0, -1.2 + i * 0.4]} castShadow>
                 <boxGeometry args={[0.36, height, 0.04]} />
-                <meshStandardMaterial color="#d8cfbe" roughness={1} />
+                <meshStandardMaterial color="#20bfa9" roughness={0.8} />
               </mesh>
             ))}
           </group>
@@ -136,9 +136,9 @@ export default function TwinCanvas({
         {/* ground */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
           <planeGeometry args={[60, 60]} />
-          <meshStandardMaterial color="#e4dac8" roughness={1} />
+          <meshStandardMaterial color="#18394f" roughness={1} />
         </mesh>
-        <ContactShadows position={[0, 0.01, 0]} opacity={0.35} scale={16} blur={2.4} far={6} />
+        <ContactShadows position={[0, 0.01, 0]} opacity={0.5} scale={16} blur={2.4} far={6} />
       </group>
       <OrbitControls autoRotate autoRotateSpeed={0.25} enablePan={false} minDistance={6} maxDistance={16} maxPolarAngle={1.4} />
     </Canvas>

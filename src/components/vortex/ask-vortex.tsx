@@ -113,7 +113,7 @@ export function AskVortex() {
                 dir="auto"
                 className={cn(
                   "max-w-[80%] whitespace-pre-wrap rounded-[2px] px-4 py-2.5 text-[15px] leading-relaxed",
-                  m.role === "user" ? "bg-accent text-paper" : "border border-rule bg-paper text-ink"
+                  m.role === "user" ? "bg-accent text-ink" : "bg-mist text-ink"
                 )}
               >
                 {m.content || <span className="inline-block h-4 w-2 animate-pulse bg-muted" />}

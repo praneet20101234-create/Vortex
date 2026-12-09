@@ -15,8 +15,8 @@ export function DesertDrop() {
   }, []);
   return (
     <div className="text-right leading-tight" title="Desert Drop: desalinated water saved across pilot buildings since 5 Dec">
-      <div className="label">Desert Drop · water saved since 5 Dec</div>
-      <div className="num text-lg font-medium text-water">{Math.floor(litres).toLocaleString("en-US")} L</div>
+      <div className="label !text-[#9fb6c2]">Desert Drop · water saved since 5 Dec</div>
+      <div className="num text-lg font-medium text-accent">{Math.floor(litres).toLocaleString("en-US")} L</div>
     </div>
   );
 }

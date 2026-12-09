@@ -8,21 +8,22 @@ import { useVortex, useWhatIf } from "./store";
 import { BillSurpriseAlert } from "./bill-alert";
 
 export const CHART = {
-  cooling: "#a8471f",
-  other: "#8aa5a3",
-  grid: "#e9e2d5",
-  axis: "#7a7064",
+  cooling: "#102b3f",
+  other: "#d9f0e9",
+  otherStroke: "#8cc9b8",
+  grid: "#e3f0ec",
+  axis: "#5f7682",
   tooltip: {
-    contentStyle: { background: "#fbf9f4", border: "1px solid #ddd4c4", borderRadius: 2, color: "#1d1a16", fontSize: 12 },
-    labelStyle: { color: "#7a7064" },
+    contentStyle: { background: "#ffffff", border: "1px solid #c6ded6", borderRadius: 2, color: "#102b3f", fontSize: 12 },
+    labelStyle: { color: "#5f7682" },
   },
-  tick: { fontSize: 11, fill: "#7a7064", fontFamily: "var(--font-plex-mono)" },
+  tick: { fontSize: 11, fill: "#5f7682", fontFamily: "var(--font-plex-mono)" },
 };
 
 function Key({ color, label }: { color: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
-      <span className="h-2.5 w-2.5" style={{ background: color }} />
+      <span className="h-2.5 w-2.5 border border-[#8cc9b8]" style={{ background: color }} />
       {label}
     </span>
   );
@@ -41,7 +42,7 @@ export function PowerPlantView() {
   return (
     <div className="space-y-6">
       <BillSurpriseAlert />
-      <Card>
+      <Card className="border-mist bg-mist">
         <CardContent className="grid grid-cols-2 gap-y-5 py-5 lg:grid-cols-4">
           <Stat label="Peak today" value={`${fmt(peak, 1)} kW`} sub={`at ${peakHour.hour}`} tone="heat" />
           <Stat label="Cooling today" value={`${Math.round((coolingDaily / dailyKwh) * 100)}%`} sub={`${fmt(coolingDaily)} of ${fmt(dailyKwh)} kWh`} />
@@ -68,8 +69,8 @@ export function PowerPlantView() {
                   <XAxis dataKey="hour" tick={CHART.tick} stroke={CHART.grid} interval={3} />
                   <YAxis tick={CHART.tick} stroke={CHART.grid} unit=" kW" />
                   <Tooltip {...CHART.tooltip} />
-                  <Area isAnimationActive={false} type="monotone" dataKey="base" name="Other" stackId="1" stroke={CHART.other} fill={CHART.other} fillOpacity={0.55} />
-                  <Area isAnimationActive={false} type="monotone" dataKey="cooling" name="Cooling" stackId="1" stroke={CHART.cooling} fill={CHART.cooling} fillOpacity={0.75} />
+                  <Area isAnimationActive={false} type="monotone" dataKey="base" name="Other" stackId="1" stroke={CHART.otherStroke} fill={CHART.other} fillOpacity={1} />
+                  <Area isAnimationActive={false} type="monotone" dataKey="cooling" name="Cooling" stackId="1" stroke={CHART.cooling} fill={CHART.cooling} fillOpacity={0.9} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -99,8 +100,8 @@ export function PowerPlantView() {
                   <CartesianGrid stroke={CHART.grid} vertical={false} />
                   <XAxis dataKey="month" tick={CHART.tick} stroke={CHART.grid} />
                   <YAxis tick={CHART.tick} stroke={CHART.grid} />
-                  <Tooltip {...CHART.tooltip} cursor={{ fill: "#e9e2d5" }} />
-                  <Bar isAnimationActive={false} dataKey="Other" stackId="a" fill={CHART.other} />
+                  <Tooltip {...CHART.tooltip} cursor={{ fill: "#e3f0ec" }} />
+                  <Bar isAnimationActive={false} dataKey="Other" stackId="a" fill={CHART.other} stroke={CHART.otherStroke} />
                   <Bar isAnimationActive={false} dataKey="Cooling" stackId="a" fill={CHART.cooling} />
                 </BarChart>
               </ResponsiveContainer>

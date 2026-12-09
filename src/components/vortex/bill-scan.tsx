@@ -149,11 +149,11 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
                 const done = step > i;
                 const active = step === i;
                 return (
-                  <li key={s} className={cn("flex items-center gap-3 text-sm", done ? "text-ink" : active ? "text-accent" : "text-muted")}>
+                  <li key={s} className={cn("flex items-center gap-3 text-sm", done ? "text-ink" : active ? "text-accent-ink" : "text-muted")}>
                     <span
                       className={cn(
                         "flex h-6 w-6 items-center justify-center rounded-full border",
-                        done ? "border-good bg-[#dfeadb]" : active ? "border-accent" : "border-rule"
+                        done ? "border-good bg-mist" : active ? "border-accent" : "border-rule"
                       )}
                     >
                       {done ? <Check className="h-3.5 w-3.5 text-good" /> : active ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <span className="text-[10px]">{i + 1}</span>}
@@ -180,7 +180,7 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
                 </CardTitle>
                 <CardDescription>{scan.notes}</CardDescription>
               </div>
-              <Badge variant={scan.source === "claude" ? "good" : "muted"}>
+              <Badge variant={scan.source === "claude" ? "default" : "muted"} className={scan.source === "claude" ? "!bg-accent !text-midnight" : ""}>
                 {scan.source === "claude" ? "Read by Claude" : "Sample"} · {Math.round(scan.confidence * 100)}% sure
               </Badge>
             </CardHeader>

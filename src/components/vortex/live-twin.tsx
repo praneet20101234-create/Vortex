@@ -15,7 +15,7 @@ const TwinCanvas = dynamic(() => import("./twin-canvas"), {
 
 function Figure({ label, children, sub, tone = "text-ink" }: { label: string; children: React.ReactNode; sub: string; tone?: string }) {
   return (
-    <div className="border-t border-rule-2 py-3">
+    <div className="border-t border-[#bfe0d5] py-3">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm text-ink-2">{label}</span>
         <span className={`num text-[26px] font-medium leading-none ${tone}`}>{children}</span>
@@ -47,10 +47,10 @@ export function LiveTwin() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-      <Card className="relative overflow-hidden">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-2 px-5 py-4">
+      <Card className="relative flex flex-col overflow-hidden bg-midnight">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-2 bg-paper px-5 py-4">
           <div>
-            <h1 className="font-display text-[26px] font-medium leading-tight tracking-tight">{building.name}</h1>
+            <h1 className="font-display text-[26px] font-medium leading-tight tracking-tight text-midnight">{building.name}</h1>
             <p className="text-sm text-muted">
               {building.type} · {building.area} · {building.outsideC} °C outside
             </p>
@@ -60,7 +60,7 @@ export function LiveTwin() {
             <span className="text-muted">Click a room for the reason.</span>
           </p>
         </div>
-        <div className="h-[460px] w-full md:h-[540px]">
+        <div className="h-[460px] w-full flex-1 md:min-h-[540px]">
           <TwinCanvas
             zones={zones}
             floors={building.floors}
@@ -70,9 +70,9 @@ export function LiveTwin() {
             shadeWest={shadeWest}
           />
         </div>
-        <div className="flex items-center gap-3 border-t border-rule-2 px-5 py-2.5 text-xs text-muted">
+        <div className="flex items-center gap-3 bg-midnight px-5 py-2.5 text-xs text-[#9fb6c2]">
           <span>Cooling waste</span>
-          <span className="h-1.5 w-28 bg-gradient-to-r from-[#dcd6ca] via-[#d6a465] to-[#a8471f]" />
+          <span className="h-1.5 w-28 bg-gradient-to-r from-[#d9f0e9] via-[#e3c9a3] to-[#b0603a]" />
           <span>low → high</span>
         </div>
         {sel && (
@@ -98,15 +98,15 @@ export function LiveTwin() {
         )}
       </Card>
 
-      <Card className="flex flex-col">
-        <div className="border-b border-rule-2 px-5 py-4">
-          <h2 className="font-display text-[22px] font-medium">Try a change</h2>
+      <Card className="flex flex-col border-mist bg-mist">
+        <div className="border-b border-[#bfe0d5] px-5 py-4">
+          <h2 className="font-display text-[22px] font-medium text-midnight">Try a change</h2>
           <p className="text-sm text-muted">Each degree warmer cuts roughly 6% of the cooling bill.</p>
         </div>
         <div className="px-5 pt-4">
           <div className="flex items-baseline justify-between">
             <span className="text-sm text-ink-2">All setpoints</span>
-            <span className="num text-[26px] font-medium text-accent">
+            <span className="num text-[26px] font-medium text-accent-ink">
               {setpointDelta > 0 ? "+" : ""}
               {setpointDelta} °C
             </span>
@@ -123,7 +123,7 @@ export function LiveTwin() {
           </div>
         </div>
         <div className="mt-auto px-5 pb-4">
-          <div className="label mb-1 border-t border-rule pt-4">This month, if you do it</div>
+          <div className="label mb-1 border-t border-[#9fcfc1] pt-4">This month, if you do it</div>
           <Figure label="Off the bill" sub={`${Math.round(w.saving * 100)}% of cooling`} tone={w.savedAed >= 0 ? "text-good" : "text-heat"}>
             <AnimatedNumber value={w.savedAed} prefix="AED " />
           </Figure>

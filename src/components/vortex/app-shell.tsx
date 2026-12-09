@@ -49,26 +49,26 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-rule bg-sand/95 backdrop-blur print:hidden">
+      <header className="sticky top-0 z-30 bg-midnight text-white print:hidden">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-end gap-x-8 gap-y-3 px-5 pt-4 md:px-8">
           <div className="flex items-baseline gap-2 pb-3">
-            <span className="font-display text-[26px] font-semibold leading-none tracking-tight text-ink">Vortex</span>
+            <span className="font-display text-[26px] font-semibold leading-none tracking-tight text-white">Vortex</span>
             <span
               title={demoMode ? "Offline demo data (Ctrl+Shift+D)" : "Live"}
-              className={cn("h-1.5 w-1.5 translate-y-[-2px] rounded-full", demoMode ? "bg-[#c08a2b]" : "bg-good")}
+              className={cn("h-1.5 w-1.5 translate-y-[-2px] rounded-full", demoMode ? "bg-[#e3c9a3]" : "bg-accent")}
             />
           </div>
 
           <div className="pb-3">
-            <div className="label">Site</div>
+            <div className="label !text-[#9fb6c2]">Site</div>
             <select
               aria-label="Building"
               value={building.id}
               onChange={(e) => setBuildingId(e.target.value)}
-              className="-ml-0.5 bg-transparent pr-1 text-[15px] font-medium text-ink focus:outline-none"
+              className="-ml-0.5 bg-transparent pr-1 text-[15px] font-medium text-white focus:outline-none"
             >
               {BUILDINGS.map((b) => (
-                <option key={b.id} value={b.id}>
+                <option key={b.id} value={b.id} className="text-midnight">
                   {b.name}, {b.area.replace(", Al Dhafra", "")}
                 </option>
               ))}
@@ -86,7 +86,7 @@ export function AppShell() {
               onClick={() => setTab(t.id)}
               className={cn(
                 "-mb-px shrink-0 border-b-2 pb-2.5 pt-1 text-[14px] font-medium transition-colors",
-                tab === t.id ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"
+                tab === t.id ? "border-accent text-white" : "border-transparent text-[#9fb6c2] hover:text-white"
               )}
             >
               {t.label}

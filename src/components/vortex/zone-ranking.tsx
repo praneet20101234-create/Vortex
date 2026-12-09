@@ -46,7 +46,7 @@ export function ZoneRanking() {
                     <div className="flex items-center gap-2">
                       <div className="h-1.5 w-24 bg-rule-2">
                         <div
-                          className={cn("h-full", z.wasteScore > 65 ? "bg-heat" : z.wasteScore > 40 ? "bg-[#d6a465]" : "bg-[#8aa5a3]")}
+                          className={cn("h-full", z.wasteScore > 65 ? "bg-heat" : z.wasteScore > 40 ? "bg-[#e3c9a3]" : "bg-accent")}
                           style={{ width: `${z.wasteScore}%` }}
                         />
                       </div>

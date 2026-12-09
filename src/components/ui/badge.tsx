@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 const badgeVariants = cva("inline-flex items-center gap-1 rounded-[2px] px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider", {
   variants: {
     variant: {
-      default: "bg-accent-soft text-accent",
+      default: "bg-mist text-midnight",
       heat: "bg-heat-soft text-heat",
-      good: "bg-[#dfeadb] text-good",
+      good: "bg-mist text-good",
       danger: "bg-heat-soft text-heat",
       muted: "bg-rule-2 text-ink-2",
     },
