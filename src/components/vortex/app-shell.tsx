@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { ChevronDown } from "lucide-react";
 import { BUILDINGS } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { useVortex } from "./store";
@@ -55,17 +56,18 @@ export function AppShell() {
             <span className="font-display text-[26px] font-semibold leading-none tracking-tight text-white">Vortex</span>
             <span
               title={demoMode ? "Offline demo data (Ctrl+Shift+D)" : "Live"}
-              className={cn("h-1.5 w-1.5 translate-y-[-2px] rounded-full", demoMode ? "bg-heat" : "bg-accent")}
+              className={cn("h-2 w-2 translate-y-[-3px] rounded-full", demoMode ? "bg-[#9fb6c2]" : "bg-accent shadow-[0_0_0_3px_rgba(32,191,169,0.25)]")}
             />
           </div>
 
           <div className="pb-3">
-            <div className="label !text-[#9fb6c2]">Site</div>
+            <div className="label !text-[#8fb0bf]">Site</div>
+            <div className="relative mt-0.5 inline-flex items-center">
             <select
               aria-label="Building"
               value={building.id}
               onChange={(e) => setBuildingId(e.target.value)}
-              className="-ml-0.5 bg-transparent pr-1 text-[15px] font-medium text-white focus:outline-none"
+              className="-ml-2 cursor-pointer appearance-none [field-sizing:content] rounded-md bg-transparent py-1 pl-2 pr-7 text-[15px] font-medium text-white transition-colors hover:bg-white/10"
             >
               {BUILDINGS.map((b) => (
                 <option key={b.id} value={b.id} className="text-midnight">
@@ -73,20 +75,25 @@ export function AppShell() {
                 </option>
               ))}
             </select>
+            <ChevronDown className="pointer-events-none absolute right-1.5 h-4 w-4 text-[#8fb0bf]" />
+            </div>
           </div>
 
           <div className="ml-auto pb-3">
             <DesertDrop />
           </div>
         </div>
-        <nav className="mx-auto flex max-w-[1440px] gap-6 overflow-x-auto px-5 [scrollbar-width:none] md:px-8">
-          {TABS.map((t) => (
+        <nav aria-label="Screens" className="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-3 [scrollbar-width:none] md:px-6">
+          {TABS.map((t, i) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
+              aria-current={tab === t.id ? "page" : undefined}
+              title={`Press ${i + 1}`}
               className={cn(
-                "-mb-px shrink-0 border-b-2 pb-2.5 pt-1 text-[14px] font-medium transition-colors",
-                tab === t.id ? "border-accent text-white" : "border-transparent text-[#9fb6c2] hover:text-white"
+                "relative shrink-0 rounded-t-md px-2.5 pb-3 pt-1.5 text-[14.5px] font-medium transition-colors duration-150 focus-visible:-outline-offset-2",
+                "after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:rounded-t-full after:transition-colors after:duration-200",
+                tab === t.id ? "text-white after:bg-accent" : "text-[#9fb6c2] after:bg-transparent hover:text-white hover:after:bg-white/20"
               )}
             >
               {t.label}
@@ -95,7 +102,7 @@ export function AppShell() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-[1440px] space-y-6 px-5 py-6 md:px-8">
+      <main key={tab} className="screen-in mx-auto max-w-[1440px] space-y-6 px-5 py-7 md:px-8">
         {tab === "twin" && (
           <>
             <BillSurpriseAlert onPlan={() => setTab("plan")} />
@@ -111,7 +118,7 @@ export function AppShell() {
         {tab === "ask" && <AskVortex />}
       </main>
 
-      <footer className="mx-auto max-w-[1440px] border-t border-rule px-5 py-5 text-xs text-muted md:px-8 print:hidden">
+      <footer className="mx-auto max-w-[1440px] border-t border-rule-2 px-5 py-6 text-[13px] text-muted md:px-8 print:hidden">
         Tatweer Edition 2, Environment track. The buildings and readings shown are sample data until our pilot readings come in on 14 Dec.
       </footer>
     </div>

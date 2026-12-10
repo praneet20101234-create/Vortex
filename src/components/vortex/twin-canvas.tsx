@@ -68,10 +68,11 @@ function ZoneBox({
       </mesh>
       <Html center distanceFactor={9} position={[0, -0.36, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
         <div
-          style={{ fontFamily: "var(--font-plex-mono)" }}
-          className="whitespace-nowrap bg-white px-1 text-[10px] font-medium text-[#102b3f]"
+          style={{ fontFamily: "var(--font-plex-sans)", fontVariantNumeric: "tabular-nums" }}
+          className={`flex items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-semibold shadow-[0_1px_3px_rgba(16,43,63,0.35)] ${selected ? "bg-[#20bfa9] text-[#102b3f]" : "bg-white text-[#102b3f]"}`}
         >
-          {zone.id} {zone.tempC.toFixed(1)}°
+          <span className="opacity-60">{zone.id}</span>
+          {zone.tempC.toFixed(1)}°
         </div>
       </Html>
     </group>
