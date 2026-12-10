@@ -30,16 +30,37 @@ body {
   font-feature-settings: "tnum" 1;
 }
 
+/* Figures: Plex Sans with tabular digits reads calmer than mono on a projector. */
 .num {
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 0;
+  letter-spacing: -0.015em;
+}
+.mono {
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+}
+/* Units after a big figure: smaller, lighter, same colour. */
+.unit {
+  font-size: 0.58em;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.72;
+  margin-left: 0.18em;
+}
+.unit-pre {
+  font-size: 0.58em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0.72;
+  margin-right: 0.22em;
 }
 
 .label {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--color-muted);
 }
@@ -49,6 +70,24 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 .animate-in { animation: vortex-fade-in 0.35s ease-out both; }
+.screen-in { animation: vortex-fade-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+::selection { background: #20bfa9; color: #102b3f; }
+
+/* One focus style everywhere: turquoise ring, keyboard only. */
+:where(button, a, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #20bfa9;
+  outline-offset: 2px;
+}
+
+/* Quiet scrollbars inside panels. */
+.scroll-quiet { scrollbar-width: thin; scrollbar-color: #c6ded6 transparent; }
+.scroll-quiet::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-quiet::-webkit-scrollbar-thumb { background: #c6ded6; border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in, .screen-in { animation: none; }
+}
 
 @media print {
   body { background: #fff; }

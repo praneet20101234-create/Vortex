@@ -12,10 +12,10 @@ export const Slider = React.forwardRef<
     className={cn("relative flex w-full touch-none select-none items-center py-3", className)}
     {...props}
   >
-    <SliderPrimitive.Track className="relative h-[3px] w-full grow bg-rule">
-      <SliderPrimitive.Range className="absolute h-full bg-accent" />
+    <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-[#bfe0d5]">
+      <SliderPrimitive.Range className="absolute h-full rounded-full bg-accent" />
     </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb className="block h-5 w-5 rounded-full border-2 border-accent bg-paper transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/20" />
+    <SliderPrimitive.Thumb className="block h-6 w-6 cursor-grab rounded-full border-[3px] border-accent bg-paper shadow-[0_2px_6px_rgba(16,43,63,0.25)] transition-transform hover:scale-110 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/30" />
   </SliderPrimitive.Root>
 ));
 Slider.displayName = "Slider";

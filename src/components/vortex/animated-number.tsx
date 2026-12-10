@@ -22,9 +22,9 @@ export function AnimatedNumber({ value, digits = 0, prefix = "", suffix = "" }: 
   }, [value]);
   return (
     <span className="tabular-nums">
-      {prefix}
+      {prefix && <span className="unit-pre">{prefix.trim()}</span>}
       {fmt(display, digits)}
-      {suffix}
+      {suffix && <span className="unit">{suffix.trim()}</span>}
     </span>
   );
 }
