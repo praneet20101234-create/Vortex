@@ -13,7 +13,7 @@ const buttonVariants = cva(
         ghost: "text-ink-2 hover:bg-rule-2",
         outline: "border border-ink-2 text-ink hover:bg-rule-2",
         heat: "bg-heat text-paper hover:bg-[#8e3b19]",
-        whatsapp: "bg-[#1f7a4c] text-white hover:bg-[#186640]",
+        whatsapp: "bg-midnight text-white hover:bg-midnight-2",
       },
       size: {
         default: "h-10 px-4",

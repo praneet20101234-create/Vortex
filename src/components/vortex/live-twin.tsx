@@ -72,11 +72,11 @@ export function LiveTwin() {
         </div>
         <div className="flex items-center gap-3 bg-midnight px-5 py-2.5 text-xs text-[#9fb6c2]">
           <span>Cooling waste</span>
-          <span className="h-1.5 w-28 bg-gradient-to-r from-[#d9f0e9] via-[#e3c9a3] to-[#b0603a]" />
+          <span className="h-1.5 w-28 bg-gradient-to-r from-[#d9f0e9] via-[#dcae94] to-[#b0603a]" />
           <span>low → high</span>
         </div>
         {sel && (
-          <div className="absolute right-4 top-24 z-10 w-64 border border-rule bg-paper p-4 shadow-[0_8px_24px_-12px_rgba(29,26,22,0.35)]">
+          <div className="absolute right-4 top-24 z-10 w-64 border border-rule bg-paper p-4 shadow-[0_8px_24px_-12px_rgba(16,43,63,0.35)]">
             <div className="flex items-baseline justify-between">
               <div className="font-display text-lg">
                 {sel.id} · {sel.name}

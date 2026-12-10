@@ -55,7 +55,7 @@ export function AppShell() {
             <span className="font-display text-[26px] font-semibold leading-none tracking-tight text-white">Vortex</span>
             <span
               title={demoMode ? "Offline demo data (Ctrl+Shift+D)" : "Live"}
-              className={cn("h-1.5 w-1.5 translate-y-[-2px] rounded-full", demoMode ? "bg-[#e3c9a3]" : "bg-accent")}
+              className={cn("h-1.5 w-1.5 translate-y-[-2px] rounded-full", demoMode ? "bg-heat" : "bg-accent")}
             />
           </div>
 

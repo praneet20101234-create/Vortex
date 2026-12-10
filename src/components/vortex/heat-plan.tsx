@@ -129,7 +129,7 @@ export function HeatPlan() {
         </CardContent>
       </Card>
 
-      <div className="mx-auto w-full max-w-[370px] rounded-[2.2rem] border-[9px] border-[#2a2622] bg-[#2a2622] shadow-[0_20px_40px_-24px_rgba(29,26,22,0.6)]">
+      <div className="mx-auto w-full max-w-[370px] rounded-[2.2rem] border-[9px] border-midnight bg-midnight shadow-[0_20px_40px_-24px_rgba(16,43,63,0.6)]">
         <div className="overflow-hidden rounded-[1.9rem]">
           <div className="flex items-center gap-3 bg-[#f0f2f5] px-4 py-3 text-[#111b21]">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-display text-sm text-paper">V</div>

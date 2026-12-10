@@ -7,9 +7,9 @@ import type { Zone } from "@/lib/types";
 
 export type ZoneView = Zone & { heat: number };
 
-// Muted ramp: mist green (fine) -> sand -> clay (wasting)
+// Ramp: mist green (fine) -> soft terracotta -> terracotta (wasting)
 const STONE = new THREE.Color("#d9f0e9");
-const OCHRE = new THREE.Color("#e3c9a3");
+const OCHRE = new THREE.Color("#dcae94");
 const CLAY = new THREE.Color("#b0603a");
 
 export function heatColor(heat: number) {
@@ -59,12 +59,12 @@ function ZoneBox({
       >
         <boxGeometry args={[W, H, D]} />
         <meshStandardMaterial ref={mat} color={target} roughness={0.9} metalness={0} />
-        <Edges color={selected ? "#20bfa9" : "#6f8a95"} lineWidth={selected ? 2 : 1} />
+        <Edges color={selected ? "#20bfa9" : "#5f7682"} lineWidth={selected ? 2 : 1} />
       </mesh>
       {/* glazing band on the street face */}
       <mesh position={[0, 0.08, D / 2 + 0.006]}>
         <planeGeometry args={[W * 0.78, H * 0.42]} />
-        <meshStandardMaterial color="#2f3b3d" roughness={0.2} metalness={0.3} transparent opacity={0.75} />
+        <meshStandardMaterial color="#102b3f" roughness={0.2} metalness={0.3} transparent opacity={0.75} />
       </mesh>
       <Html center distanceFactor={9} position={[0, -0.36, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
         <div
