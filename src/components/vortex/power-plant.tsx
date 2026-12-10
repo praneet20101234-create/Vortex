@@ -14,16 +14,26 @@ export const CHART = {
   grid: "#e3f0ec",
   axis: "#5f7682",
   tooltip: {
-    contentStyle: { background: "#ffffff", border: "1px solid #c6ded6", borderRadius: 2, color: "#102b3f", fontSize: 12 },
-    labelStyle: { color: "#5f7682" },
+    contentStyle: {
+      background: "#ffffff",
+      border: "1px solid #c6ded6",
+      borderRadius: 8,
+      color: "#102b3f",
+      fontSize: 13,
+      fontFamily: "var(--font-plex-sans)",
+      boxShadow: "0 12px 28px -14px rgba(16,43,63,0.35)",
+      padding: "8px 12px",
+    },
+    labelStyle: { color: "#5f7682", fontWeight: 600, marginBottom: 4 },
+    itemStyle: { padding: 0, fontVariantNumeric: "tabular-nums" },
   },
-  tick: { fontSize: 11, fill: "#5f7682", fontFamily: "var(--font-plex-mono)" },
+  tick: { fontSize: 12, fill: "#5f7682", fontFamily: "var(--font-plex-sans)" },
 };
 
 function Key({ color, label }: { color: string; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
-      <span className="h-2.5 w-2.5 border border-[#8cc9b8]" style={{ background: color }} />
+    <span className="inline-flex items-center gap-2 text-[13px] text-ink-2">
+      <span className="h-3 w-3 rounded-[3px] border border-[#8cc9b8]" style={{ background: color }} />
       {label}
     </span>
   );
@@ -42,8 +52,8 @@ export function PowerPlantView() {
   return (
     <div className="space-y-6">
       <BillSurpriseAlert />
-      <Card className="border-mist bg-mist">
-        <CardContent className="grid grid-cols-2 gap-y-5 py-5 lg:grid-cols-4">
+      <Card className="border-[#c4e6da] bg-mist">
+        <CardContent className="grid grid-cols-2 gap-x-4 gap-y-6 py-6 lg:grid-cols-4">
           <Stat label="Peak today" value={`${fmt(peak, 1)} kW`} sub={`at ${peakHour.hour}`} tone="heat" />
           <Stat label="Cooling today" value={`${Math.round((coolingDaily / dailyKwh) * 100)}%`} sub={`${fmt(coolingDaily)} of ${fmt(dailyKwh)} kWh`} />
           <Stat label="Last 12 months" value={`${fmt(annual / 1000, 1)} MWh`} sub={`AED ${fmt(annualAed)}`} />
@@ -55,22 +65,22 @@ export function PowerPlantView() {
         <Card>
           <CardHeader>
             <CardTitle>Today, hour by hour</CardTitle>
-            <CardDescription>Every kilowatt here has to be generated, and most of it comes from plants that also desalinate water.</CardDescription>
+            <CardDescription>Most of this power comes from plants that also make the drinking water.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="mb-2 flex gap-4">
+            <div className="mb-3 flex gap-5">
               <Key color={CHART.cooling} label="Cooling" />
               <Key color={CHART.other} label="Lights, plugs, kitchen" />
             </div>
-            <div className="h-64">
+            <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={building.hourlyKw} margin={{ left: -12, right: 8, top: 4 }}>
+                <AreaChart data={building.hourlyKw} margin={{ left: 0, right: 8, top: 4 }}>
                   <CartesianGrid stroke={CHART.grid} vertical={false} />
-                  <XAxis dataKey="hour" tick={CHART.tick} stroke={CHART.grid} interval={3} />
-                  <YAxis tick={CHART.tick} stroke={CHART.grid} unit=" kW" />
-                  <Tooltip {...CHART.tooltip} />
+                  <XAxis dataKey="hour" tick={CHART.tick} stroke={CHART.grid} tickLine={false} interval={3} tickMargin={8} />
+                  <YAxis tick={CHART.tick} stroke="transparent" tickLine={false} unit=" kW" width={56} />
+                  <Tooltip {...CHART.tooltip} cursor={{ stroke: "#20bfa9", strokeWidth: 1.5, strokeDasharray: "3 3" }} formatter={(v) => `${Number(v).toFixed(1)} kW`} />
                   <Area isAnimationActive={false} type="monotone" dataKey="base" name="Other" stackId="1" stroke={CHART.otherStroke} fill={CHART.other} fillOpacity={1} />
-                  <Area isAnimationActive={false} type="monotone" dataKey="cooling" name="Cooling" stackId="1" stroke={CHART.cooling} fill={CHART.cooling} fillOpacity={0.9} />
+                  <Area isAnimationActive={false} type="monotone" dataKey="cooling" name="Cooling" stackId="1" stroke={CHART.cooling} strokeWidth={1.5} fill={CHART.cooling} fillOpacity={0.88} activeDot={{ r: 4, fill: "#20bfa9", stroke: "#fff", strokeWidth: 2 }} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -83,11 +93,11 @@ export function PowerPlantView() {
             <CardDescription>Summer is mostly air conditioning. Winter is when it is cheapest to fix.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="mb-2 flex gap-4">
-              <Key color={CHART.cooling} label="Cooling kWh" />
+            <div className="mb-3 flex gap-5">
+              <Key color={CHART.cooling} label="Cooling" />
               <Key color={CHART.other} label="Everything else" />
             </div>
-            <div className="h-64">
+            <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={building.monthlyKwh.map((m) => ({
@@ -95,14 +105,14 @@ export function PowerPlantView() {
                     Cooling: Math.round((m.kwh * m.coolingPct) / 100),
                     Other: Math.round((m.kwh * (100 - m.coolingPct)) / 100),
                   }))}
-                  margin={{ left: -4, right: 8, top: 4 }}
+                  margin={{ left: 0, right: 8, top: 4 }}
                 >
                   <CartesianGrid stroke={CHART.grid} vertical={false} />
-                  <XAxis dataKey="month" tick={CHART.tick} stroke={CHART.grid} />
-                  <YAxis tick={CHART.tick} stroke={CHART.grid} />
-                  <Tooltip {...CHART.tooltip} cursor={{ fill: "#e3f0ec" }} />
+                  <XAxis dataKey="month" tick={CHART.tick} stroke={CHART.grid} tickLine={false} tickMargin={8} />
+                  <YAxis tick={CHART.tick} stroke="transparent" tickLine={false} width={56} tickFormatter={(v) => `${Number(v) / 1000}k`} />
+                  <Tooltip {...CHART.tooltip} cursor={{ fill: "#e3f0ec", opacity: 0.7 }} formatter={(v) => `${fmt(Number(v))} kWh`} />
                   <Bar isAnimationActive={false} dataKey="Other" stackId="a" fill={CHART.other} stroke={CHART.otherStroke} />
-                  <Bar isAnimationActive={false} dataKey="Cooling" stackId="a" fill={CHART.cooling} />
+                  <Bar isAnimationActive={false} dataKey="Cooling" stackId="a" fill={CHART.cooling} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
