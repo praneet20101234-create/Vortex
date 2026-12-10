@@ -3,6 +3,7 @@ import * as React from "react";
 import { CheckCheck, Send, Phone, Video, MoreVertical, RotateCcw } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 import { cn, sleep } from "@/lib/utils";
 import type { Building } from "@/lib/types";
 import { useVortex } from "./store";
@@ -86,7 +87,7 @@ export function HeatPlan() {
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_400px]">
+    <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
       <Card>
         <CardHeader>
           <CardTitle>This week&apos;s Heat Plan</CardTitle>
@@ -94,42 +95,54 @@ export function HeatPlan() {
             Every Sunday the owner or tenant gets three things to do this week, on WhatsApp. No app to install and no new hardware. Replies are logged so we know what was done.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {(["owner", "tenant"] as Audience[]).map((a) => (
-              <Button key={a} variant={who === a ? "default" : "secondary"} size="sm" onClick={() => setWho(a)}>
-                {a === "owner" ? `Owner (${building.owner})` : `Tenant (${building.tenant})`}
-              </Button>
-            ))}
-            <Button variant={arabic ? "default" : "outline"} size="sm" onClick={() => setArabic(!arabic)}>
-              العربية
-            </Button>
+        <CardContent className="space-y-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmented
+              label="Who gets the plan"
+              value={who}
+              onChange={setWho}
+              options={[
+                { value: "owner", label: `Owner · ${building.owner}` },
+                { value: "tenant", label: `Tenant · ${building.tenant}` },
+              ]}
+            />
+            <Segmented
+              label="Language"
+              value={arabic ? "ar" : "en"}
+              onChange={(v) => setArabic(v === "ar")}
+              options={[
+                { value: "en", label: "English" },
+                { value: "ar", label: "العربية" },
+              ]}
+            />
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-3">
             {[
               ["01", "A photo comes in", "The owner sends a bill or a meter reading."],
               ["02", "Three actions go out", "Picked by money and water saved, in plain words."],
               ["03", "We check the meter", "The next reading goes into the savings statement."],
             ].map(([n, t, d]) => (
-              <div key={n} className="border-t-2 border-accent pt-2">
-                <div className="num text-sm text-accent-ink">{n}</div>
-                <div className="text-sm font-semibold text-ink">{t}</div>
-                <div className="text-xs text-muted">{d}</div>
+              <div key={n} className="rounded-lg bg-mist/60 p-4">
+                <div className="num flex h-7 w-7 items-center justify-center rounded-full bg-midnight text-[12px] font-semibold text-white">{Number(n)}</div>
+                <div className="mt-3 text-[15px] font-semibold text-ink">{t}</div>
+                <div className="mt-1 text-[13px] leading-snug text-muted">{d}</div>
               </div>
             ))}
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2 border-t border-rule-2 pt-5">
             <Button variant="whatsapp" size="lg" onClick={send} disabled={sending}>
-              <Send /> Send the plan
+              {sending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <Send />}
+              {sending ? "Sending…" : "Send the plan"}
             </Button>
             <Button variant="ghost" size="lg" onClick={() => { runId.current++; setShown([]); setSending(false); setTyping(false); }}>
-              <RotateCcw /> Reset
+              <RotateCcw /> Start over
             </Button>
+            {shown.length > 0 && !sending && <span className="ml-auto text-[13px] text-good">Sent. Replies are logged.</span>}
           </div>
         </CardContent>
       </Card>
 
-      <div className="mx-auto w-full max-w-[370px] rounded-[2.2rem] border-[9px] border-midnight bg-midnight shadow-[0_20px_40px_-24px_rgba(16,43,63,0.6)]">
+      <div className="mx-auto w-full max-w-[370px] rounded-[2.4rem] border-[10px] border-midnight bg-midnight shadow-[0_30px_60px_-30px_rgba(16,43,63,0.7)] ring-1 ring-black/5">
         <div className="overflow-hidden rounded-[1.9rem]">
           <div className="flex items-center gap-3 bg-[#f0f2f5] px-4 py-3 text-[#111b21]">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-display text-sm text-paper">V</div>
@@ -148,7 +161,7 @@ export function HeatPlan() {
           >
             {shown.length === 0 && !typing && (
               <div className="mx-auto mt-40 w-fit rounded-md bg-[#fff8c5] px-3 py-1.5 text-center text-xs text-[#54656f]">
-                Press “Send the plan”
+                Messages from Vortex arrive here
               </div>
             )}
             {shown.map((b, i) => (

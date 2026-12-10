@@ -30,11 +30,11 @@ export function Ledger() {
     <Card className="print:border-0 print:bg-white print:text-black">
       <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-                        <CardTitle>Emissions and water ledger, 2026</CardTitle>
+          <div className="flex flex-wrap items-center gap-3">
+            <CardTitle>Emissions and water ledger, 2026</CardTitle>
             <Badge variant="good">Decree-Law 11/2024</Badge>
           </div>
-          <CardDescription className="mt-1">
+          <CardDescription className="mt-1.5">
             {building.name}, {building.area}. Scope 2 emissions from the bills, plus the water and brine behind the cooling. Laid out for reporting under Federal
             Decree-Law No. 11 of 2024 on reducing the effects of climate change.
           </CardDescription>
@@ -43,52 +43,52 @@ export function Ledger() {
           <Printer /> Save as PDF
         </Button>
       </CardHeader>
-      <CardContent className="space-y-5">
-        <div className="grid grid-cols-2 gap-y-5 lg:grid-cols-4">
+      <CardContent className="space-y-6">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
           <Stat label="Electricity" value={`${fmt(tot.kwh / 1000, 1)} MWh`} sub={`AED ${fmt(tot.aed)}`} />
-          <Stat label="Scope 2 CO2e" tone="good" value={`${fmt(tot.co2 / 1000, 1)} t`} sub={`${FACTORS.co2KgPerKwh} kg/kWh grid factor`} />
+          <Stat label="Scope 2 CO₂e" tone="good" value={`${fmt(tot.co2 / 1000, 1)} t`} sub={`${FACTORS.co2KgPerKwh} kg/kWh grid factor`} />
           <Stat label="Desalinated water" tone="water" value={`${fmt(tot.water / 1000, 0)} m³`} sub={`${FACTORS.waterLitresPerKwh} L per cooling kWh`} />
           <Stat label="Brine to the Gulf" tone="water" value={`${fmt(tot.brine / 1000, 0)} m³`} sub={`${FACTORS.brineLitresPerLitre} L per L desal`} />
         </div>
-        <div className="overflow-x-auto">
+        <div className="scroll-quiet overflow-x-auto rounded-lg border border-rule-2">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="border-b border-rule text-right text-xs uppercase tracking-wider text-muted">
-                <th className="py-2 text-left">Month</th>
-                <th className="py-2">kWh</th>
-                <th className="py-2">Cooling %</th>
-                <th className="py-2">AED</th>
-                <th className="py-2">CO2e kg</th>
-                <th className="py-2">Water L</th>
-                <th className="py-2">Brine L</th>
+              <tr className="border-b border-rule bg-sand text-right text-[11px] font-semibold uppercase tracking-[0.07em] text-muted">
+                <th className="py-3 pl-4 text-left">Month</th>
+                <th className="py-3">kWh</th>
+                <th className="py-3">Cooling</th>
+                <th className="py-3">AED</th>
+                <th className="py-3">CO₂e kg</th>
+                <th className="py-3">Water L</th>
+                <th className="py-3 pr-4">Brine L</th>
               </tr>
             </thead>
-            <tbody className="num text-[13px]">
+            <tbody className="num text-[14px]">
               {rows.map((r) => (
-                <tr key={r.month} className="border-b border-rule text-right text-ink">
-                  <td className="py-2 text-left font-semibold text-ink">{r.month}</td>
+                <tr key={r.month} className="border-b border-rule-2 text-right text-ink transition-colors duration-150 hover:bg-mist/50">
+                  <td className="py-2.5 pl-4 text-left font-semibold text-ink">{r.month}</td>
                   <td>{fmt(r.kwh)}</td>
                   <td>{r.coolingPct}%</td>
                   <td>{fmt(r.aed)}</td>
                   <td>{fmt(r.co2)}</td>
                   <td className="text-water">{fmt(r.water)}</td>
-                  <td className="text-water">{fmt(r.brine)}</td>
+                  <td className="pr-4 text-water">{fmt(r.brine)}</td>
                 </tr>
               ))}
-              <tr className="text-right font-bold text-ink">
-                <td className="py-2 text-left">Total</td>
+              <tr className="bg-mist/60 text-right font-semibold text-ink">
+                <td className="py-3 pl-4 text-left">Total</td>
                 <td>{fmt(tot.kwh)}</td>
                 <td />
                 <td>{fmt(tot.aed)}</td>
                 <td>{fmt(tot.co2)}</td>
                 <td className="text-water">{fmt(tot.water)}</td>
-                <td className="text-water">{fmt(tot.brine)}</td>
+                <td className="pr-4 text-water">{fmt(tot.brine)}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-muted">
-          Method: kWh from utility bills read by Claude and checked by the owner. CO2e = kWh × grid factor. Water = cooling kWh × water
+        <p className="text-[13px] leading-relaxed text-muted">
+          Method: kWh from utility bills read by Claude and checked by the owner. CO₂e = kWh × grid factor. Water = cooling kWh × water
           factor, traced to the Mirfa and Shuweihat desalination plants serving Al Dhafra. Factors and sources: docs/problem.md.
         </p>
       </CardContent>

@@ -1,10 +1,11 @@
 "use client";
 import * as React from "react";
-import { CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, Area } from "recharts";
+import { CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, Area } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Stat } from "@/components/ui/stat";
 import { fmt } from "@/lib/utils";
 import { useVortex } from "./store";
+import { CHART } from "./power-plant";
 
 export function SavingsStatement() {
   const { building } = useVortex();
@@ -31,29 +32,66 @@ export function SavingsStatement() {
             Sample statement for the 5 to 18 Dec pilot window (illustrative until real meter readings arrive). Baseline adjusted for cooling degree days (IPMVP Option C, whole-meter). Heat Plan started 10 Dec.
           </CardDescription>
         </div>
-        <div className="text-right"><div className="label">Change vs baseline</div><div className="num text-[28px] font-medium text-good">−{pct.toFixed(1)}%</div></div>
+        <div className="rounded-lg bg-mist px-5 py-3 text-right">
+          <div className="label !text-ink-2">Change vs baseline</div>
+          <div className="num mt-1 text-[34px] font-semibold leading-none text-good">
+            −{pct.toFixed(1)}
+            <span className="unit">%</span>
+          </div>
+        </div>
       </CardHeader>
-      <CardContent className="space-y-5">
-        <div className="grid grid-cols-2 gap-y-5 lg:grid-cols-4">
-          <Stat label="kWh saved" value={fmt(saved)} sub="9 days since the plan" tone="good" />
-          <Stat label="AED saved" value={fmt(aedSaved)} sub={`Vortex share (25%): AED ${fmt(vortexShare)}`} tone="good" />
-          <Stat label="Water saved" value={`${fmt(saved * 0.6 * 1.9)} L`} sub="desalinated, cooling part only" tone="water" />
-          <Stat label="CO2 avoided" value={`${fmt(saved * 0.42)} kg`} sub="Scope 2" tone="good" />
+      <CardContent className="space-y-6">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
+          <Stat label="Electricity saved" value={`${fmt(saved)} kWh`} sub="9 days since the plan" tone="good" />
+          <Stat label="Money saved" value={`AED ${fmt(aedSaved)}`} sub={`Vortex share (25%): AED ${fmt(vortexShare)}`} tone="good" />
+          <Stat label="Water saved" value={`${fmt(saved * 0.6 * 1.9)} litres`} sub="desalinated, cooling part only" tone="water" />
+          <Stat label="CO₂ avoided" value={`${fmt(saved * 0.42)} kg`} sub="Scope 2" tone="good" />
         </div>
-        <div className="h-72">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={data} margin={{ left: -4, right: 10 }}>
-              <CartesianGrid stroke="#e3f0ec" vertical={false} />
-              <XAxis dataKey="day" stroke="#c6ded6" tick={{ fontSize: 11, fill: "#5f7682" }} />
-              <YAxis stroke="#c6ded6" tick={{ fontSize: 11, fill: "#5f7682" }} unit=" kWh" width={70} />
-              <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #c6ded6", borderRadius: 2, color: "#102b3f", fontSize: 12 }} />
-              <Legend wrapperStyle={{ color: "#33505f", fontSize: 12 }} />
-              <Area isAnimationActive={false} type="monotone" dataKey="Baseline" stroke="#102b3f" strokeDasharray="5 4" fill="#d9f0e9" fillOpacity={0.6} name="Weather-adjusted baseline" />
-              <Line isAnimationActive={false} type="monotone" dataKey="Actual" stroke="#20bfa9" strokeWidth={3} dot={{ r: 3, fill: "#20bfa9" }} name="Actual meter" />
-            </ComposedChart>
-          </ResponsiveContainer>
+        <div>
+          <div className="mb-3 flex flex-wrap gap-5 text-[13px] text-ink-2">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-0.5 w-5 border-t-2 border-dashed border-midnight" /> Expected without Vortex (weather-adjusted)
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="h-[3px] w-5 rounded-full bg-accent" /> Actual meter
+            </span>
+          </div>
+          <div className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={data} margin={{ left: 0, right: 12, top: 18 }}>
+                <CartesianGrid stroke={CHART.grid} vertical={false} />
+                <XAxis dataKey="day" stroke={CHART.grid} tick={CHART.tick} tickLine={false} tickMargin={8} interval={1} />
+                <YAxis
+                  stroke="transparent"
+                  tick={CHART.tick}
+                  tickLine={false}
+                  unit=" kWh"
+                  width={72}
+                  domain={[(min: number) => Math.floor((min - 15) / 10) * 10, (max: number) => Math.ceil((max + 5) / 10) * 10]}
+                />
+                <Tooltip {...CHART.tooltip} cursor={{ stroke: "#20bfa9", strokeWidth: 1.5, strokeDasharray: "3 3" }} formatter={(v) => `${fmt(Number(v))} kWh`} />
+                <ReferenceLine
+                  x="Dec 10"
+                  stroke="#0b7d6e"
+                  strokeWidth={1.5}
+                  label={{ value: "Heat Plan starts", position: "top", fill: "#0b7d6e", fontSize: 12, fontWeight: 600 }}
+                />
+                <Area isAnimationActive={false} type="monotone" dataKey="Baseline" stroke="#102b3f" strokeWidth={1.5} strokeDasharray="5 4" fill="#d9f0e9" fillOpacity={0.55} name="Expected" />
+                <Line
+                  isAnimationActive={false}
+                  type="monotone"
+                  dataKey="Actual"
+                  stroke="#20bfa9"
+                  strokeWidth={3}
+                  dot={{ r: 3.5, fill: "#20bfa9", stroke: "#fff", strokeWidth: 1.5 }}
+                  activeDot={{ r: 5.5, fill: "#20bfa9", stroke: "#fff", strokeWidth: 2 }}
+                  name="Actual"
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
         </div>
-        <p className="text-xs text-muted">
+        <p className="border-t border-rule-2 pt-4 text-[13px] leading-relaxed text-muted">
           Readings: daily meter photos from the owner via WhatsApp. Statement is signed by Vortex and the site owner and becomes the
           invoice basis for the 25% shared-savings fee.
         </p>
