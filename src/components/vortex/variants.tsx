@@ -52,13 +52,15 @@ export type Palette = {
   scene: { bg: string; ground: string; sky: string; grid1: string; grid2: string; slab?: string };
 };
 export const PALETTES: Record<string, Palette> = {
+  // Praneet's pick (15 Dec): lavender #B4A7D6 page, ink type, one deep olive for choices, terracotta once for waste.
+  lavender: { bg: "#B4A7D6", fg: "#18161C", hero: "#18161C", accent: "#454720", waste: "#7E331A", scene: { bg: "#B4A7D6", ground: "#AA9CCF", sky: "#7C6FA8", grid1: "#9E90C6", grid2: "#A698CC", slab: "#F1ECE3" } },
   graphite: { bg: "#0a0d0f", accent: "#20bfa9", waste: "#e3875a", scene: { bg: "#0a0d0f", ground: "#0d1114", sky: "#2a3035", grid1: "#1f2a31", grid2: "#121a20" } },
   // Ink + lavender: mostly warm ink, bone text, a greyed lavender for the bill and ticks, terracotta once for waste.
   dusk: { bg: "#141315", fg: "#ece6da", hero: "#b9b0cc", accent: "#b9b0cc", waste: "#c9724f", scene: { bg: "#141315", ground: "#19171a", sky: "#4a4553", grid1: "#2c2930", grid2: "#1f1d22", slab: "#e8e2d6" } },
   // Lavender day: a dusty lavender page, ink type, one muted olive for the things you choose.
   lilac: { bg: "#c9c2d5", fg: "#18161c", hero: "#18161c", accent: "#5d5f2c", waste: "#a9492a", scene: { bg: "#c9c2d5", ground: "#beb6cc", sky: "#8c84a0", grid1: "#ada4be", grid2: "#b7afc8", slab: "#f1ece3" } },
 };
-export const DEFAULT_PALETTE = "graphite";
+export const DEFAULT_PALETTE = "lavender";
 
 function usePalette(): Palette {
   const [name, setName] = React.useState(DEFAULT_PALETTE);
@@ -101,7 +103,7 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
             {nav.map((n) => {
               const active = n.id === view || (n.id === "savings" && REPORTS.some((r) => r.id === view));
               return (
-                <button key={n.id} onClick={() => setView(n.id)} className={cn("text-[14px] transition-colors", active ? "text-[var(--sr-fg)]" : "text-[var(--sr-fg)]/55 hover:text-[var(--sr-fg)]")}>
+                <button key={n.id} onClick={() => setView(n.id)} className={cn("text-[14px] transition-colors", active ? "text-[var(--sr-fg)]" : "text-[var(--sr-fg)]/70 hover:text-[var(--sr-fg)]")}>
                   {n.label}
                 </button>
               );
@@ -128,7 +130,7 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
           </div>
         </main>
       )}
-      <footer className="border-t border-[var(--sr-fg)]/10 px-6 py-8 font-mono text-[11px] text-[var(--sr-fg)]/35 md:px-12">
+      <footer className="border-t border-[var(--sr-fg)]/10 px-6 py-8 font-mono text-[11px] text-[var(--sr-fg)]/60 md:px-12">
         <div className="mx-auto flex max-w-[1600px] flex-wrap justify-between gap-4">
           <span>vortex° — Ruwais / Madinat Zayed / Liwa</span>
           <span>Sample readings until the pilot meters report</span>
@@ -150,7 +152,7 @@ function ShowroomHome({ setView, palette }: { setView: (v: ShellView) => void; p
       <section className="relative flex h-screen min-h-[760px] flex-col">
         <div className="relative min-h-0 flex-1">
           <Twin theme="black" className="absolute inset-0" hint={false} colors={palette.scene} />
-          <div className="pointer-events-none absolute left-6 top-[84px] font-mono text-[11px] leading-[1.7] text-[var(--sr-fg)]/45 md:left-12">
+          <div className="pointer-events-none absolute left-6 top-[84px] font-mono text-[11px] leading-[1.7] text-[var(--sr-fg)]/65 md:left-12">
             {building.area.toUpperCase()} &nbsp; {COORDS[building.id]}
             <br />
             {building.outsideC} °C OUTSIDE &nbsp; METER READ SUN 14 DEC, 07:30
@@ -163,11 +165,11 @@ function ShowroomHome({ setView, palette }: { setView: (v: ShellView) => void; p
             <p className="mt-5 max-w-[30ch] text-[21px] leading-snug text-[var(--sr-fg)]/85">
               Your {bill.month} bill. <span className="text-[var(--sr-waste)]">AED {fmt(wasted)}</span> of it cooled rooms nobody was using.
             </p>
-            <p className="mt-3 font-mono text-[11.5px] text-[var(--sr-fg)]/45">
+            <p className="mt-3 font-mono text-[11.5px] text-[var(--sr-fg)]/65">
               {fmt(kwh)} kWh &nbsp;·&nbsp; {bill.coolingPct}% on cooling &nbsp;·&nbsp; {fils} fils/kWh
             </p>
           </div>
-          <p className="pointer-events-none absolute bottom-10 right-6 font-mono text-[11px] text-[var(--sr-fg)]/35 md:right-12">Drag to turn · tap a room</p>
+          <p className="pointer-events-none absolute bottom-10 right-6 font-mono text-[11px] text-[var(--sr-fg)]/60 md:right-12">Drag to turn · tap a room</p>
         </div>
         <div className="border-t border-[var(--sr-fg)]/12 bg-[var(--sr-bg)]">
           <div className="mx-auto grid max-w-[1600px] md:grid-cols-[1fr_1fr_1fr_1.1fr]">
@@ -183,16 +185,16 @@ function ShowroomHome({ setView, palette }: { setView: (v: ShellView) => void; p
                 </span>
                 <span>
                   <span className={cn("block text-[15px] font-medium leading-snug", on[a.id] ? "text-[var(--sr-fg)]" : "text-[var(--sr-fg)]/80")}>{a.title}</span>
-                  <span className="mt-1.5 block font-mono text-[11.5px] text-[var(--sr-fg)]/45">−AED {worth(a.id)} / month</span>
+                  <span className="mt-1.5 block font-mono text-[11.5px] text-[var(--sr-fg)]/65">−AED {worth(a.id)} / month</span>
                 </span>
               </button>
             ))}
             <div className="flex items-center justify-between gap-6 px-6 py-5 md:pr-12">
               <span>
-                <span className="block font-mono text-[11px] text-[var(--sr-fg)]/45">If you do these</span>
+                <span className="block font-mono text-[11px] text-[var(--sr-fg)]/65">If you do these</span>
                 <span className="num block text-[30px] font-semibold leading-tight tracking-[-0.02em] text-[var(--sr-accent)]">
                   <AnimatedNumber value={chosenAed} prefix="AED " />
-                  <span className="ml-1 text-[14px] font-normal text-[var(--sr-fg)]/45">/mo</span>
+                  <span className="ml-1 text-[14px] font-normal text-[var(--sr-fg)]/65">/mo</span>
                 </span>
               </span>
               <button onClick={() => setPhone(true)} className="inline-flex h-11 items-center gap-2 border border-[var(--sr-accent)] px-4 text-[14px] text-[var(--sr-accent)] transition-colors hover:bg-[var(--sr-accent)] hover:text-[var(--sr-bg)]">
@@ -205,7 +207,7 @@ function ShowroomHome({ setView, palette }: { setView: (v: ShellView) => void; p
 
       <section className="mx-auto grid max-w-[1600px] gap-16 border-t border-[var(--sr-fg)]/10 px-6 py-24 md:grid-cols-[1.2fr_1fr] md:px-12">
         <div>
-          <p className="font-mono text-[11.5px] text-[var(--sr-fg)]/45">SINCE THE PLAN STARTED · 10 DEC</p>
+          <p className="font-mono text-[11.5px] text-[var(--sr-fg)]/65">SINCE THE PLAN STARTED · 10 DEC</p>
           <p className="num mt-5 text-[clamp(96px,11vw,170px)] font-semibold leading-[0.82] tracking-[-0.05em]">
             −{proof.pct.toFixed(0)}
             <span className="text-[0.42em] tracking-normal">%</span>
@@ -218,7 +220,7 @@ function ShowroomHome({ setView, palette }: { setView: (v: ShellView) => void; p
           {[{ id: "scan" as ShellView, label: "Scan your own bill" }, { id: "zones" as ShellView, label: "Every room, worst first" }, { id: "savings" as ShellView, label: "Savings statement" }, { id: "ask" as ShellView, label: "Ask a question" }].map((r, i) => (
             <li key={r.id}>
               <button onClick={() => setView(r.id)} className="group grid w-full grid-cols-[40px_1fr_auto] items-baseline border-t border-[var(--sr-fg)]/12 py-5 text-left">
-                <span className="font-mono text-[11px] text-[var(--sr-fg)]/35">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-mono text-[11px] text-[var(--sr-fg)]/60">{String(i + 1).padStart(2, "0")}</span>
                 <span className="text-[20px] tracking-[-0.01em] text-[var(--sr-fg)]/85 group-hover:text-[var(--sr-fg)]">{r.label}</span>
                 <ArrowRight className="h-4 w-4 text-[var(--sr-fg)]/40 transition-transform group-hover:translate-x-1 group-hover:text-[var(--sr-fg)]" />
               </button>
