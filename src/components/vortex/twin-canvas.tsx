@@ -71,9 +71,9 @@ function ZoneBox({
       </mesh>
       {annotate ? (
         <Html zIndexRange={[20, 0]} distanceFactor={9} position={[-W / 2 + 0.12, H / 2 - 0.1, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
-          <div style={{ fontFamily: "var(--font-plex-mono)" }} className="-translate-y-full whitespace-nowrap border-l-2 border-white bg-[var(--sr-bg,#0a0d0f)]/85 px-1.5 py-1 text-[9px] uppercase leading-[1.3] tracking-[0.06em] text-white">
+          <div style={{ fontFamily: "var(--font-plex-mono)" }} className="-translate-y-full whitespace-nowrap border-l-2 border-[var(--sr-fg,#fff)] bg-[var(--sr-bg,#0a0d0f)]/85 px-1.5 py-1 text-[9px] uppercase leading-[1.3] tracking-[0.06em] text-[var(--sr-fg,#fff)]">
             <div className={selected ? "text-[#20bfa9]" : ""}>{zone.id} {zone.name}</div>
-            <div className="text-white/65">{zone.tempC.toFixed(1)} °C · AC {zone.hoursOn} h/day</div>
+            <div className="opacity-65">{zone.tempC.toFixed(1)} °C · AC {zone.hoursOn} h/day</div>
           </div>
         </Html>
       ) : (
