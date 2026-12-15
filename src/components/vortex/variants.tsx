@@ -39,8 +39,14 @@ function SitePicker({ className }: { className?: string }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Showroom: black, full-bleed house, bold uppercase type.            */
+/* Showroom: dark, full-bleed house drawn like an architect's model.  */
 /* ------------------------------------------------------------------ */
+
+const COORDS: Record<string, string> = {
+  "ruwais-villa": "24.11°N 52.73°E",
+  "mz-school": "23.68°N 53.71°E",
+  "liwa-camp": "23.13°N 53.77°E",
+};
 
 export function ShowroomShell({ view, setView, children }: ShellProps) {
   const { demoMode } = useVortex();
@@ -52,28 +58,23 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
     { id: "savings", label: "Reports" },
   ];
   return (
-    <div className="min-h-screen bg-[#05090c] text-white">
-      <header className={cn("inset-x-0 top-0 z-40 print:hidden", home ? "absolute" : "sticky border-b border-white/10 bg-[#05090c]")}>
-        <div className="mx-auto grid h-[76px] max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-6 md:px-12">
-          <button onClick={() => setView("home")} className="flex items-center gap-2 justify-self-start text-[15px] font-semibold uppercase tracking-[0.42em]">
-            Vortex
-            <span className={cn("h-1.5 w-1.5 rounded-full", demoMode ? "bg-white/30" : "bg-accent")} />
+    <div className="min-h-screen bg-[#0a0d0f] text-white">
+      <header className={cn("inset-x-0 top-0 z-40 print:hidden", home ? "absolute" : "sticky border-b border-white/10 bg-[#0a0d0f]")}>
+        <div className="mx-auto grid h-[68px] max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-6 md:px-12">
+          <button onClick={() => setView("home")} className="justify-self-start text-[21px] font-semibold tracking-[-0.03em]" title={demoMode ? "Offline demo data" : "Live"}>
+            vortex<span className={cn("ml-px align-super text-[13px] font-medium", demoMode ? "text-white/40" : "text-accent")}>°</span>
           </button>
-          <nav className="hidden items-center gap-10 md:flex" aria-label="Main">
+          <nav className="hidden items-center gap-9 md:flex" aria-label="Main">
             {nav.map((n) => {
               const active = n.id === view || (n.id === "savings" && REPORTS.some((r) => r.id === view));
               return (
-                <button
-                  key={n.id}
-                  onClick={() => setView(n.id)}
-                  className={cn("border-b py-1.5 text-[12px] font-medium uppercase tracking-[0.2em] transition-colors", active ? "border-white text-white" : "border-transparent text-white/60 hover:text-white")}
-                >
+                <button key={n.id} onClick={() => setView(n.id)} className={cn("text-[14px] transition-colors", active ? "text-white" : "text-white/55 hover:text-white")}>
                   {n.label}
                 </button>
               );
             })}
           </nav>
-          <SitePicker className="justify-self-end text-[12px] uppercase tracking-[0.14em] text-white/70" />
+          <SitePicker className="justify-self-end text-[14px] text-white/75" />
         </div>
       </header>
       {home ? (
@@ -84,7 +85,7 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
             {REPORTS.some((r) => r.id === view) && (
               <div className="mb-8 flex flex-wrap gap-8 border-b border-black/10">
                 {REPORTS.map((r) => (
-                  <button key={r.id} onClick={() => setView(r.id)} className={cn("-mb-px border-b-2 pb-3 text-[12px] font-semibold uppercase tracking-[0.16em]", view === r.id ? "border-[#05090c] text-[#05090c]" : "border-transparent text-black/45 hover:text-black")}>
+                  <button key={r.id} onClick={() => setView(r.id)} className={cn("-mb-px border-b pb-3 text-[14px]", view === r.id ? "border-[#0a0d0f] text-[#0a0d0f]" : "border-transparent text-black/45 hover:text-black")}>
                     {r.label}
                   </button>
                 ))}
@@ -94,10 +95,10 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
           </div>
         </main>
       )}
-      <footer className="border-t border-white/10 px-6 py-10 text-[11px] uppercase tracking-[0.18em] text-white/40 md:px-12">
+      <footer className="border-t border-white/10 px-6 py-8 font-mono text-[11px] text-white/35 md:px-12">
         <div className="mx-auto flex max-w-[1600px] flex-wrap justify-between gap-4">
-          <span>Vortex · Al Dhafra</span>
-          <span>Sample data until pilot readings replace it</span>
+          <span>vortex° — Ruwais / Madinat Zayed / Liwa</span>
+          <span>Sample readings until the pilot meters report</span>
         </div>
       </footer>
     </div>
@@ -105,79 +106,92 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
 }
 
 function ShowroomHome({ setView }: { setView: (v: ShellView) => void }) {
-  const { building, bill, actions, on, set, worth, wasted, chosen, chosenAed, items } = usePlan();
+  const { building, bill, actions, on, set, worth, wasted, chosenAed, items } = usePlan();
   const proof = useProof();
   const [phone, setPhone] = React.useState(false);
+  const dec = building.monthlyKwh[11];
+  const kwh = bill.scanned ? Math.round(bill.coolingKwh / (bill.coolingPct / 100)) : dec.kwh;
+  const fils = Math.round((bill.aed / kwh) * 100);
   return (
     <>
-      <section className="relative h-screen min-h-[720px] overflow-hidden">
-        <Twin theme="black" className="absolute inset-0" hint={false} />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,9,12,0.65)_0%,rgba(5,9,12,0)_22%,rgba(5,9,12,0)_50%,rgba(5,9,12,0.92)_82%)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-[150px] mx-auto max-w-[1600px] px-6 md:px-12">
-          <p className="text-[12px] font-medium uppercase tracking-[0.24em] text-white/60">
-            {bill.month} bill · {building.name}
-          </p>
-          <h1 className="num mt-4 text-[clamp(72px,9vw,136px)] font-bold uppercase leading-[0.9] tracking-[-0.035em]">
-            <span className="mr-3 align-top text-[0.3em] font-semibold tracking-[0.08em]">AED</span>
-            {fmt(Math.round(bill.aed))}
-          </h1>
-          <p className="mt-5 text-[15px] font-medium uppercase tracking-[0.16em] text-white/85">
-            <span className="text-[#e08a5f]">AED {fmt(wasted)}</span> of it cooled rooms that didn&apos;t need it
-          </p>
+      <section className="relative flex h-screen min-h-[760px] flex-col">
+        <div className="relative min-h-0 flex-1">
+          <Twin theme="black" className="absolute inset-0" hint={false} />
+          <div className="pointer-events-none absolute left-6 top-[84px] font-mono text-[11px] leading-[1.7] text-white/45 md:left-12">
+            {building.area.toUpperCase()} &nbsp; {COORDS[building.id]}
+            <br />
+            {building.outsideC} °C OUTSIDE &nbsp; METER READ SUN 14 DEC, 07:30
+          </div>
+          <div className="pointer-events-none absolute bottom-10 left-6 md:left-12">
+            <h1 className="num text-[clamp(72px,8.5vw,128px)] font-semibold leading-[0.88] tracking-[-0.045em]">
+              <span className="mr-2 font-mono text-[0.17em] font-normal tracking-normal text-white/60">AED</span>
+              {fmt(Math.round(bill.aed))}
+            </h1>
+            <p className="mt-5 max-w-[30ch] text-[21px] leading-snug text-white/85">
+              Your {bill.month} bill. <span className="text-[#e3875a]">AED {fmt(wasted)}</span> of it cooled rooms nobody was using.
+            </p>
+            <p className="mt-3 font-mono text-[11.5px] text-white/45">
+              {fmt(kwh)} kWh &nbsp;·&nbsp; {bill.coolingPct}% on cooling &nbsp;·&nbsp; {fils} fils/kWh
+            </p>
+          </div>
+          <p className="pointer-events-none absolute bottom-10 right-6 font-mono text-[11px] text-white/35 md:right-12">Drag to turn · tap a room</p>
         </div>
-        <div className="absolute inset-x-0 bottom-0">
-          <div className="mx-auto grid max-w-[1600px] grid-cols-1 px-6 md:grid-cols-4 md:px-12">
-            {actions.map((a, i) => (
+        <div className="border-t border-white/12 bg-[#0a0d0f]">
+          <div className="mx-auto grid max-w-[1600px] md:grid-cols-[1fr_1fr_1fr_1.1fr]">
+            {actions.map((a) => (
               <button
                 key={a.id}
                 onClick={() => set[a.id](!on[a.id])}
                 aria-pressed={on[a.id]}
-                className={cn("group border-t-2 py-6 pr-6 text-left transition-colors", on[a.id] ? "border-accent" : "border-white/20 hover:border-white/60")}
+                className="group flex items-start gap-3.5 border-b border-white/10 px-6 py-6 text-left transition-colors hover:bg-white/[0.03] md:border-b-0 md:border-r md:px-8 md:first:pl-12"
               >
-                <span className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
-                  {String(i + 1).padStart(2, "0")}
-                  {on[a.id] && <Check className="h-3.5 w-3.5 text-accent" strokeWidth={3} />}
+                <span className={cn("mt-[3px] flex h-[15px] w-[15px] shrink-0 items-center justify-center border transition-colors", on[a.id] ? "border-accent bg-accent text-[#0a0d0f]" : "border-white/40 group-hover:border-white")}>
+                  {on[a.id] && <Check className="h-3 w-3" strokeWidth={3.5} />}
                 </span>
-                <span className={cn("mt-2 block text-[14px] font-semibold uppercase leading-snug tracking-[0.08em]", on[a.id] ? "text-white" : "text-white/75 group-hover:text-white")}>{a.title}</span>
-                <span className="mt-1 block text-[13px] text-white/50">AED {worth(a.id)} a month</span>
+                <span>
+                  <span className={cn("block text-[15px] font-medium leading-snug", on[a.id] ? "text-white" : "text-white/80")}>{a.title}</span>
+                  <span className="mt-1.5 block font-mono text-[11.5px] text-white/45">−AED {worth(a.id)} / month</span>
+                </span>
               </button>
             ))}
-            <div className="flex items-center justify-between gap-4 border-t-2 border-white/20 py-6 md:justify-end">
-              <span className="text-right">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">You save</span>
-                <span className="num block text-[26px] font-bold">
+            <div className="flex items-center justify-between gap-6 px-6 py-5 md:pr-12">
+              <span>
+                <span className="block font-mono text-[11px] text-white/45">If you do these</span>
+                <span className="num block text-[30px] font-semibold leading-tight tracking-[-0.02em]">
                   <AnimatedNumber value={chosenAed} prefix="AED " />
+                  <span className="ml-1 text-[14px] font-normal text-white/45">/mo</span>
                 </span>
               </span>
-              <button onClick={() => setPhone(true)} className="inline-flex h-12 items-center gap-2 bg-white px-5 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#05090c] transition-colors hover:bg-accent">
-                WhatsApp <ArrowRight className="h-4 w-4" />
+              <button onClick={() => setPhone(true)} className="inline-flex h-11 items-center gap-2 border border-white/70 px-4 text-[14px] transition-colors hover:bg-white hover:text-[#0a0d0f]">
+                Send to WhatsApp <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-[1600px] gap-16 px-6 py-28 md:grid-cols-2 md:px-12">
+      <section className="mx-auto grid max-w-[1600px] gap-16 border-t border-white/10 px-6 py-24 md:grid-cols-[1.2fr_1fr] md:px-12">
         <div>
-          <p className="text-[12px] font-medium uppercase tracking-[0.24em] text-white/50">Since the plan started</p>
-          <p className="num mt-4 text-[clamp(88px,11vw,168px)] font-bold leading-[0.85] tracking-[-0.04em]">
+          <p className="font-mono text-[11.5px] text-white/45">SINCE THE PLAN STARTED · 10 DEC</p>
+          <p className="num mt-5 text-[clamp(96px,11vw,170px)] font-semibold leading-[0.82] tracking-[-0.05em]">
             −{proof.pct.toFixed(0)}
-            <span className="text-[0.4em]">%</span>
+            <span className="text-[0.42em] tracking-normal">%</span>
           </p>
-          <p className="mt-6 max-w-[36ch] text-[17px] leading-relaxed text-white/70">
-            Less electricity than this home normally uses in this weather. AED {fmt(proof.aedSaved)} saved so far{chosen.length ? "" : ""}.
+          <p className="mt-7 max-w-[34ch] text-[18px] leading-relaxed text-white/70">
+            Compared with what this house normally uses in the same weather. AED {fmt(proof.aedSaved)} back so far, and the next meter photo is due Sunday.
           </p>
         </div>
-        <div className="flex flex-col justify-end">
-          {[{ id: "scan" as ShellView, label: "Scan your own bill" }, ...REPORTS.slice(1, 3), { id: "ask" as ShellView, label: "Ask Vortex anything" }].map((r) => (
-            <button key={r.id} onClick={() => setView(r.id)} className="group flex items-center justify-between border-b border-white/15 py-6 text-left">
-              <span className="text-[20px] font-semibold uppercase tracking-[0.06em]">{r.label}</span>
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 transition-colors group-hover:border-white group-hover:bg-white group-hover:text-[#05090c]">
-                <ArrowRight className="h-4 w-4" />
-              </span>
-            </button>
+        <ol className="self-end">
+          {[{ id: "scan" as ShellView, label: "Scan your own bill" }, { id: "zones" as ShellView, label: "Every room, worst first" }, { id: "savings" as ShellView, label: "Savings statement" }, { id: "ask" as ShellView, label: "Ask a question" }].map((r, i) => (
+            <li key={r.id}>
+              <button onClick={() => setView(r.id)} className="group grid w-full grid-cols-[40px_1fr_auto] items-baseline border-t border-white/12 py-5 text-left">
+                <span className="font-mono text-[11px] text-white/35">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-[20px] tracking-[-0.01em] text-white/85 group-hover:text-white">{r.label}</span>
+                <ArrowRight className="h-4 w-4 text-white/40 transition-transform group-hover:translate-x-1 group-hover:text-white" />
+              </button>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
       {phone && <PhoneSheet onClose={() => setPhone(false)} owner={building.owner.split(" ")[0]} items={items} />}
     </>

@@ -30,11 +30,13 @@ function ZoneBox({
   cols,
   selected,
   onSelect,
+  annotate = false,
 }: {
   zone: ZoneView;
   cols: number;
   selected: boolean;
   onSelect: (id: string) => void;
+  annotate?: boolean;
 }) {
   const mat = React.useRef<THREE.MeshStandardMaterial>(null);
   const target = React.useMemo(() => heatColor(zone.heat), [zone.heat]);
@@ -59,13 +61,21 @@ function ZoneBox({
       >
         <boxGeometry args={[W, H, D]} />
         <meshStandardMaterial ref={mat} color={target} roughness={0.9} metalness={0} />
-        <Edges color={selected ? "#20bfa9" : "#5f7682"} lineWidth={selected ? 2 : 1} />
+        <Edges color={selected ? "#20bfa9" : annotate ? "#1e2b33" : "#5f7682"} lineWidth={selected ? 2 : 1} />
       </mesh>
       {/* glazing band on the street face */}
       <mesh position={[0, 0.08, D / 2 + 0.006]}>
         <planeGeometry args={[W * 0.78, H * 0.42]} />
         <meshStandardMaterial color="#102b3f" roughness={0.2} metalness={0.3} transparent opacity={0.75} />
       </mesh>
+      {annotate ? (
+        <Html zIndexRange={[20, 0]} distanceFactor={9} position={[-W / 2 + 0.12, H / 2 - 0.1, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
+          <div style={{ fontFamily: "var(--font-plex-mono)" }} className="-translate-y-full whitespace-nowrap border-l-2 border-white bg-[#0a0d0f]/85 px-1.5 py-1 text-[9px] uppercase leading-[1.3] tracking-[0.06em] text-white">
+            <div className={selected ? "text-[#20bfa9]" : ""}>{zone.id} {zone.name}</div>
+            <div className="text-white/65">{zone.tempC.toFixed(1)} °C · AC {zone.hoursOn} h/day</div>
+          </div>
+        </Html>
+      ) : (
       <Html center zIndexRange={[20, 0]} distanceFactor={9} position={[0, -0.36, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
         <div
           style={{ fontFamily: "var(--font-plex-sans)", fontVariantNumeric: "tabular-nums" }}
@@ -75,6 +85,7 @@ function ZoneBox({
           {Math.round(zone.tempC)}°
         </div>
       </Html>
+      )}
     </group>
   );
 }
@@ -98,7 +109,7 @@ export default function TwinCanvas({
 }) {
   const T = {
     dark: { bg: "#102b3f", ground: "#18394f", sky: "#36566a" },
-    black: { bg: "#05090c", ground: "#0b1217", sky: "#1d2b33" },
+    black: { bg: "#0a0d0f", ground: "#0d1114", sky: "#2a3035" },
     light: { bg: "#e8dfd0", ground: "#ddd2bf", sky: "#b9a98f" },
   }[theme];
   const width = cols * (W + 0.04);
@@ -121,7 +132,7 @@ export default function TwinCanvas({
       />
       <group position={[0, -height / 2, 0]}>
         {zones.map((z) => (
-          <ZoneBox key={z.id} zone={z} cols={cols} selected={selected === z.id} onSelect={onSelect} />
+          <ZoneBox key={z.id} zone={z} cols={cols} selected={selected === z.id} onSelect={onSelect} annotate={theme === "black"} />
         ))}
         {/* floor slabs and roof parapet */}
         {Array.from({ length: floors + 1 }).map((_, i) => (
@@ -141,6 +152,7 @@ export default function TwinCanvas({
             ))}
           </group>
         )}
+        {theme === "black" && <gridHelper args={[40, 40, "#1f2a31", "#121a20"]} position={[0, 0.005, 0]} />}
         {/* ground */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
           <planeGeometry args={[60, 60]} />
