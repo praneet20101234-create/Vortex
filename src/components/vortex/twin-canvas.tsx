@@ -86,6 +86,7 @@ export default function TwinCanvas({
   selected,
   onSelect,
   shadeWest,
+  theme = "dark",
 }: {
   zones: ZoneView[];
   floors: number;
@@ -93,14 +94,20 @@ export default function TwinCanvas({
   selected: string | null;
   onSelect: (id: string | null) => void;
   shadeWest: boolean;
+  theme?: "dark" | "black" | "light";
 }) {
+  const T = {
+    dark: { bg: "#102b3f", ground: "#18394f", sky: "#36566a" },
+    black: { bg: "#05090c", ground: "#0b1217", sky: "#1d2b33" },
+    light: { bg: "#e8dfd0", ground: "#ddd2bf", sky: "#b9a98f" },
+  }[theme];
   const width = cols * (W + 0.04);
   const height = floors * FLOOR;
   return (
     <Canvas shadows camera={{ position: [8.2, 5.6, 8.8], fov: 36 }} onPointerMissed={() => onSelect(null)} dpr={[1, 2]}>
-      <color attach="background" args={["#102b3f"]} />
-      <fog attach="fog" args={["#102b3f", 14, 30]} />
-      <hemisphereLight args={["#f4fbf9", "#36566a", 1.0]} />
+      <color attach="background" args={[T.bg]} />
+      <fog attach="fog" args={[T.bg, 14, 30]} />
+      <hemisphereLight args={["#f4fbf9", T.sky, 1.0]} />
       <directionalLight
         position={[-6, 9, 5]}
         intensity={1.8}
@@ -137,7 +144,7 @@ export default function TwinCanvas({
         {/* ground */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
           <planeGeometry args={[60, 60]} />
-          <meshStandardMaterial color="#18394f" roughness={1} />
+          <meshStandardMaterial color={T.ground} roughness={1} />
         </mesh>
         <ContactShadows position={[0, 0.01, 0]} opacity={0.5} scale={16} blur={2.4} far={6} />
       </group>

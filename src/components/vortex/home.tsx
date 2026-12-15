@@ -30,7 +30,7 @@ function useBill() {
   return { month: "December", aed: dec.aed, coolingAed: (dec.aed * dec.coolingPct) / 100, coolingKwh, coolingPct: dec.coolingPct, scanned: false };
 }
 
-export function Home() {
+export function usePlan() {
   const { building, setSetpointDelta, nightSetback, setNightSetback, shadeWest, setShadeWest, setpointDelta } = useVortex();
   const bill = useBill();
   const ranked = React.useMemo(() => [...building.zones].sort((a, z) => z.wasteScore - a.wasteScore), [building]);
@@ -55,6 +55,12 @@ export function Home() {
     { id: "shade", title: "Close the west curtains after 3 pm", why: `The afternoon sun heats the ${westRoom.name.toLowerCase()} wall. Curtains keep it out.` },
   ];
 
+  const items = (chosen.length ? actions.filter((x) => on[x.id]) : actions).map((x) => ({ title: x.title, titleAr: AR[x.id], aed: worth(x.id) }));
+  return { building, bill, actions, on, set, worth, wasted, chosen, chosenAed, items };
+}
+
+export function Home() {
+  const { building, bill, actions, on, set, worth, wasted, chosen, chosenAed, items } = usePlan();
   const [phone, setPhone] = React.useState(false);
 
   return (
@@ -141,14 +147,14 @@ export function Home() {
         <PhoneSheet
           onClose={() => setPhone(false)}
           owner={building.owner.split(" ")[0]}
-          items={(chosen.length ? actions.filter((a) => on[a.id]) : actions).map((a) => ({ title: a.title, titleAr: AR[a.id], aed: worth(a.id) }))}
+          items={items}
         />
       )}
     </>
   );
 }
 
-function Twin() {
+export function Twin({ theme = "dark", className, hint = true }: { theme?: "dark" | "black" | "light"; className?: string; hint?: boolean }) {
   const { building, setpointDelta, nightSetback, shadeWest } = useVortex();
   const [selected, setSelected] = React.useState<string | null>(null);
   const zones: ZoneView[] = React.useMemo(
@@ -165,11 +171,13 @@ function Twin() {
   );
   const sel = zones.find((z) => z.id === selected) ?? null;
   return (
-    <div className="relative h-[520px] lg:h-auto lg:min-h-[760px]">
-      <TwinCanvas zones={zones} floors={building.floors} cols={building.cols} selected={selected} onSelect={setSelected} shadeWest={shadeWest} />
-      <p className="pointer-events-none absolute bottom-6 left-6 text-[13px] text-white/45 md:left-10">
-        Tap a room to see why.
-      </p>
+    <div className={cn("relative", className ?? "h-[520px] lg:h-auto lg:min-h-[760px]")}>
+      <TwinCanvas zones={zones} floors={building.floors} cols={building.cols} selected={selected} onSelect={setSelected} shadeWest={shadeWest} theme={theme} />
+      {hint && (
+        <p className={cn("pointer-events-none absolute bottom-6 left-6 text-[13px] md:left-10", theme === "light" ? "text-ink/50" : "text-white/45")}>
+          Tap a room to see why.
+        </p>
+      )}
       {sel && (
         <div key={sel.id} className="animate-in absolute left-6 top-6 w-72 bg-white p-5 text-ink md:left-10 md:top-10">
           <div className="flex items-start justify-between gap-3">
@@ -189,6 +197,16 @@ function Twin() {
       )}
     </div>
   );
+}
+
+export function useProof() {
+  const { building } = useVortex();
+  const avgCdd = building.cdd.reduce((s, c) => s + c, 0) / building.cdd.length;
+  const after = building.baselineKwh.slice(5).map((b, k) => ({ expected: Math.round(b * (0.7 + 0.3 * (building.cdd[k + 5] / avgCdd))), actual: building.actualKwh[k + 5] }));
+  const saved = after.reduce((s, d) => s + (d.expected - d.actual), 0);
+  const pct = (saved / after.reduce((s, d) => s + d.expected, 0)) * 100;
+  const dec = building.monthlyKwh[11];
+  return { pct, aedSaved: saved * (dec.aed / dec.kwh) };
 }
 
 function Proof() {
@@ -243,7 +261,7 @@ function bubbles(owner: string, items: PlanItem[], arabic: boolean): Bubble[] {
   ];
 }
 
-function PhoneSheet({ onClose, owner, items }: { onClose: () => void; owner: string; items: PlanItem[] }) {
+export function PhoneSheet({ onClose, owner, items }: { onClose: () => void; owner: string; items: PlanItem[] }) {
   const [arabic, setArabic] = React.useState(false);
   const [shown, setShown] = React.useState<Bubble[]>([]);
   const [typing, setTyping] = React.useState(false);

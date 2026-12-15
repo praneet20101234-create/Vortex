@@ -11,6 +11,7 @@ import { Ledger } from "./ledger";
 import { SavingsStatement } from "./savings";
 import { ZoneRanking } from "./zone-ranking";
 import { AskVortex } from "./ask-vortex";
+import { ShowroomShell, AtelierShell } from "./variants";
 
 /** The homeowner sees one page. The detail screens stay one click away for building managers and judges. */
 const DETAIL = [
@@ -54,6 +55,32 @@ export function AppShell() {
   }, [setView]);
 
   const detail = DETAIL.find((d) => d.id === view);
+
+  // Design variants under review (15 Dec): ?v=showroom or ?v=atelier, or baked into a demo build.
+  const [variant, setVariant] = React.useState<string>("");
+  React.useEffect(() => {
+    const w = window as unknown as { __VORTEX_VARIANT__?: string };
+    setVariant(new URLSearchParams(window.location.search).get("v") ?? w.__VORTEX_VARIANT__ ?? "");
+  }, []);
+  const Variant = variant === "showroom" ? ShowroomShell : variant === "atelier" ? AtelierShell : null;
+  if (Variant) {
+    const goPlan = () => {
+      setViewState("home");
+      setTimeout(() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" }), 450);
+    };
+    return (
+      <Variant view={view} setView={setView}>
+        <div key={view} className="screen-in">
+          {view === "scan" && <BillScan onDone={goPlan} />}
+          {view === "ask" && <AskVortex />}
+          {view === "plant" && <PowerPlantView />}
+          {view === "zones" && <ZoneRanking />}
+          {view === "savings" && <SavingsStatement />}
+          {view === "ledger" && <Ledger />}
+        </div>
+      </Variant>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white">
