@@ -42,6 +42,35 @@ function SitePicker({ className }: { className?: string }) {
 /* Showroom: dark, full-bleed house drawn like an architect's model.  */
 /* ------------------------------------------------------------------ */
 
+/** Showroom palettes. Change DEFAULT_PALETTE (or open ?p=brass) to recolour every Showroom screen. */
+export type Palette = {
+  bg: string;
+  accent: string;
+  waste: string;
+  scene: { bg: string; ground: string; sky: string; grid1: string; grid2: string; slab?: string };
+};
+export const PALETTES: Record<string, Palette> = {
+  graphite: { bg: "#0a0d0f", accent: "#20bfa9", waste: "#e3875a", scene: { bg: "#0a0d0f", ground: "#0d1114", sky: "#2a3035", grid1: "#1f2a31", grid2: "#121a20" } },
+  brass: { bg: "#1c1814", accent: "#c9a25b", waste: "#d9775a", scene: { bg: "#1c1814", ground: "#221d18", sky: "#4a3d2e", grid1: "#3a3128", grid2: "#29231d", slab: "#e3d8c4" } },
+  navy: { bg: "#0b1d31", accent: "#ff7a5c", waste: "#ff7a5c", scene: { bg: "#0b1d31", ground: "#0f243b", sky: "#2f4b6b", grid1: "#22405f", grid2: "#173049", slab: "#e4eaf1" } },
+  forest: { bg: "#0f2119", accent: "#dcc7a1", waste: "#e08a5f", scene: { bg: "#0f2119", ground: "#13291f", sky: "#35503f", grid1: "#264232", grid2: "#1a3226", slab: "#e6dcc8" } },
+};
+export const DEFAULT_PALETTE = "graphite";
+
+function usePalette(): Palette {
+  const [name, setName] = React.useState(DEFAULT_PALETTE);
+  React.useEffect(() => {
+    const w = window as unknown as { __VORTEX_PALETTE__?: string };
+    const n = new URLSearchParams(window.location.search).get("p") ?? w.__VORTEX_PALETTE__;
+    if (n && PALETTES[n]) setName(n);
+  }, []);
+  return PALETTES[name];
+}
+
+function paletteVars(p: Palette) {
+  return { "--sr-bg": p.bg, "--sr-accent": p.accent, "--sr-waste": p.waste } as React.CSSProperties;
+}
+
 const COORDS: Record<string, string> = {
   "ruwais-villa": "24.11°N 52.73°E",
   "mz-school": "23.68°N 53.71°E",
@@ -50,6 +79,7 @@ const COORDS: Record<string, string> = {
 
 export function ShowroomShell({ view, setView, children }: ShellProps) {
   const { demoMode } = useVortex();
+  const palette = usePalette();
   const home = view === "home";
   const nav: { id: ShellView; label: string }[] = [
     { id: "home", label: "Home" },
@@ -58,11 +88,11 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
     { id: "savings", label: "Reports" },
   ];
   return (
-    <div className="min-h-screen bg-[#0a0d0f] text-white">
-      <header className={cn("inset-x-0 top-0 z-40 print:hidden", home ? "absolute" : "sticky border-b border-white/10 bg-[#0a0d0f]")}>
+    <div className="min-h-screen bg-[var(--sr-bg)] text-white" style={paletteVars(palette)}>
+      <header className={cn("inset-x-0 top-0 z-40 print:hidden", home ? "absolute" : "sticky border-b border-white/10 bg-[var(--sr-bg)]")}>
         <div className="mx-auto grid h-[68px] max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-6 md:px-12">
           <button onClick={() => setView("home")} className="justify-self-start text-[21px] font-semibold tracking-[-0.03em]" title={demoMode ? "Offline demo data" : "Live"}>
-            vortex<span className={cn("ml-px align-super text-[13px] font-medium", demoMode ? "text-white/40" : "text-accent")}>°</span>
+            vortex<span className={cn("ml-px align-super text-[13px] font-medium", demoMode ? "text-white/40" : "text-[var(--sr-accent)]")}>°</span>
           </button>
           <nav className="hidden items-center gap-9 md:flex" aria-label="Main">
             {nav.map((n) => {
@@ -78,14 +108,14 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
         </div>
       </header>
       {home ? (
-        <ShowroomHome setView={setView} />
+        <ShowroomHome setView={setView} palette={palette} />
       ) : (
         <main className="bg-[#f3f4f5] text-ink">
           <div className="mx-auto max-w-[1300px] px-6 pb-24 pt-12 md:px-12">
             {REPORTS.some((r) => r.id === view) && (
               <div className="mb-8 flex flex-wrap gap-8 border-b border-black/10">
                 {REPORTS.map((r) => (
-                  <button key={r.id} onClick={() => setView(r.id)} className={cn("-mb-px border-b pb-3 text-[14px]", view === r.id ? "border-[#0a0d0f] text-[#0a0d0f]" : "border-transparent text-black/45 hover:text-black")}>
+                  <button key={r.id} onClick={() => setView(r.id)} className={cn("-mb-px border-b pb-3 text-[14px]", view === r.id ? "border-[var(--sr-bg)] text-[var(--sr-bg)]" : "border-transparent text-black/45 hover:text-black")}>
                     {r.label}
                   </button>
                 ))}
@@ -105,7 +135,7 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
   );
 }
 
-function ShowroomHome({ setView }: { setView: (v: ShellView) => void }) {
+function ShowroomHome({ setView, palette }: { setView: (v: ShellView) => void; palette: Palette }) {
   const { building, bill, actions, on, set, worth, wasted, chosenAed, items } = usePlan();
   const proof = useProof();
   const [phone, setPhone] = React.useState(false);
@@ -116,7 +146,7 @@ function ShowroomHome({ setView }: { setView: (v: ShellView) => void }) {
     <>
       <section className="relative flex h-screen min-h-[760px] flex-col">
         <div className="relative min-h-0 flex-1">
-          <Twin theme="black" className="absolute inset-0" hint={false} />
+          <Twin theme="black" className="absolute inset-0" hint={false} colors={palette.scene} />
           <div className="pointer-events-none absolute left-6 top-[84px] font-mono text-[11px] leading-[1.7] text-white/45 md:left-12">
             {building.area.toUpperCase()} &nbsp; {COORDS[building.id]}
             <br />
@@ -128,7 +158,7 @@ function ShowroomHome({ setView }: { setView: (v: ShellView) => void }) {
               {fmt(Math.round(bill.aed))}
             </h1>
             <p className="mt-5 max-w-[30ch] text-[21px] leading-snug text-white/85">
-              Your {bill.month} bill. <span className="text-[#e3875a]">AED {fmt(wasted)}</span> of it cooled rooms nobody was using.
+              Your {bill.month} bill. <span className="text-[var(--sr-waste)]">AED {fmt(wasted)}</span> of it cooled rooms nobody was using.
             </p>
             <p className="mt-3 font-mono text-[11.5px] text-white/45">
               {fmt(kwh)} kWh &nbsp;·&nbsp; {bill.coolingPct}% on cooling &nbsp;·&nbsp; {fils} fils/kWh
@@ -136,7 +166,7 @@ function ShowroomHome({ setView }: { setView: (v: ShellView) => void }) {
           </div>
           <p className="pointer-events-none absolute bottom-10 right-6 font-mono text-[11px] text-white/35 md:right-12">Drag to turn · tap a room</p>
         </div>
-        <div className="border-t border-white/12 bg-[#0a0d0f]">
+        <div className="border-t border-white/12 bg-[var(--sr-bg)]">
           <div className="mx-auto grid max-w-[1600px] md:grid-cols-[1fr_1fr_1fr_1.1fr]">
             {actions.map((a) => (
               <button
@@ -145,7 +175,7 @@ function ShowroomHome({ setView }: { setView: (v: ShellView) => void }) {
                 aria-pressed={on[a.id]}
                 className="group flex items-start gap-3.5 border-b border-white/10 px-6 py-6 text-left transition-colors hover:bg-white/[0.03] md:border-b-0 md:border-r md:px-8 md:first:pl-12"
               >
-                <span className={cn("mt-[3px] flex h-[15px] w-[15px] shrink-0 items-center justify-center border transition-colors", on[a.id] ? "border-accent bg-accent text-[#0a0d0f]" : "border-white/40 group-hover:border-white")}>
+                <span className={cn("mt-[3px] flex h-[15px] w-[15px] shrink-0 items-center justify-center border transition-colors", on[a.id] ? "border-[var(--sr-accent)] bg-[var(--sr-accent)] text-[var(--sr-bg)]" : "border-white/40 group-hover:border-white")}>
                   {on[a.id] && <Check className="h-3 w-3" strokeWidth={3.5} />}
                 </span>
                 <span>
@@ -157,12 +187,12 @@ function ShowroomHome({ setView }: { setView: (v: ShellView) => void }) {
             <div className="flex items-center justify-between gap-6 px-6 py-5 md:pr-12">
               <span>
                 <span className="block font-mono text-[11px] text-white/45">If you do these</span>
-                <span className="num block text-[30px] font-semibold leading-tight tracking-[-0.02em]">
+                <span className="num block text-[30px] font-semibold leading-tight tracking-[-0.02em] text-[var(--sr-accent)]">
                   <AnimatedNumber value={chosenAed} prefix="AED " />
                   <span className="ml-1 text-[14px] font-normal text-white/45">/mo</span>
                 </span>
               </span>
-              <button onClick={() => setPhone(true)} className="inline-flex h-11 items-center gap-2 border border-white/70 px-4 text-[14px] transition-colors hover:bg-white hover:text-[#0a0d0f]">
+              <button onClick={() => setPhone(true)} className="inline-flex h-11 items-center gap-2 border border-[var(--sr-accent)] px-4 text-[14px] text-[var(--sr-accent)] transition-colors hover:bg-[var(--sr-accent)] hover:text-[var(--sr-bg)]">
                 Send to WhatsApp <ArrowRight className="h-4 w-4" />
               </button>
             </div>

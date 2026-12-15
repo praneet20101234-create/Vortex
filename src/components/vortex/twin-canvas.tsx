@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { Zone } from "@/lib/types";
 
 export type ZoneView = Zone & { heat: number };
+export type SceneColors = { bg: string; ground: string; sky: string; grid1: string; grid2: string; slab?: string };
 
 // Ramp: mist green (fine) -> soft terracotta -> terracotta (wasting)
 const STONE = new THREE.Color("#d9f0e9");
@@ -70,7 +71,7 @@ function ZoneBox({
       </mesh>
       {annotate ? (
         <Html zIndexRange={[20, 0]} distanceFactor={9} position={[-W / 2 + 0.12, H / 2 - 0.1, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
-          <div style={{ fontFamily: "var(--font-plex-mono)" }} className="-translate-y-full whitespace-nowrap border-l-2 border-white bg-[#0a0d0f]/85 px-1.5 py-1 text-[9px] uppercase leading-[1.3] tracking-[0.06em] text-white">
+          <div style={{ fontFamily: "var(--font-plex-mono)" }} className="-translate-y-full whitespace-nowrap border-l-2 border-white bg-[var(--sr-bg,#0a0d0f)]/85 px-1.5 py-1 text-[9px] uppercase leading-[1.3] tracking-[0.06em] text-white">
             <div className={selected ? "text-[#20bfa9]" : ""}>{zone.id} {zone.name}</div>
             <div className="text-white/65">{zone.tempC.toFixed(1)} °C · AC {zone.hoursOn} h/day</div>
           </div>
@@ -98,6 +99,7 @@ export default function TwinCanvas({
   onSelect,
   shadeWest,
   theme = "dark",
+  colors,
 }: {
   zones: ZoneView[];
   floors: number;
@@ -106,11 +108,12 @@ export default function TwinCanvas({
   onSelect: (id: string | null) => void;
   shadeWest: boolean;
   theme?: "dark" | "black" | "light";
+  colors?: SceneColors;
 }) {
-  const T = {
-    dark: { bg: "#102b3f", ground: "#18394f", sky: "#36566a" },
-    black: { bg: "#0a0d0f", ground: "#0d1114", sky: "#2a3035" },
-    light: { bg: "#e8dfd0", ground: "#ddd2bf", sky: "#b9a98f" },
+  const T = colors ?? {
+    dark: { bg: "#102b3f", ground: "#18394f", sky: "#36566a", grid1: "", grid2: "" },
+    black: { bg: "#0a0d0f", ground: "#0d1114", sky: "#2a3035", grid1: "#1f2a31", grid2: "#121a20" },
+    light: { bg: "#e8dfd0", ground: "#ddd2bf", sky: "#b9a98f", grid1: "", grid2: "" },
   }[theme];
   const width = cols * (W + 0.04);
   const height = floors * FLOOR;
@@ -138,7 +141,7 @@ export default function TwinCanvas({
         {Array.from({ length: floors + 1 }).map((_, i) => (
           <mesh key={i} position={[0, i * FLOOR + 0.03, 0]} castShadow receiveShadow>
             <boxGeometry args={[width + 0.24, 0.07, D + 0.24]} />
-            <meshStandardMaterial color="#e8f3ef" roughness={1} />
+            <meshStandardMaterial color={T.slab ?? "#e8f3ef"} roughness={1} />
           </mesh>
         ))}
         {/* west shade fins */}
@@ -152,7 +155,7 @@ export default function TwinCanvas({
             ))}
           </group>
         )}
-        {theme === "black" && <gridHelper args={[40, 40, "#1f2a31", "#121a20"]} position={[0, 0.005, 0]} />}
+        {theme === "black" && <gridHelper args={[40, 40, T.grid1, T.grid2]} position={[0, 0.005, 0]} />}
         {/* ground */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
           <planeGeometry args={[60, 60]} />

@@ -7,7 +7,7 @@ import { cn, fmt, sleep } from "@/lib/utils";
 import { useVortex } from "./store";
 import type { Bubble } from "./heat-plan";
 import { AnimatedNumber } from "./animated-number";
-import type { ZoneView } from "./twin-canvas";
+import type { ZoneView, SceneColors } from "./twin-canvas";
 
 const TwinCanvas = dynamic(() => import("./twin-canvas"), {
   ssr: false,
@@ -154,7 +154,7 @@ export function Home() {
   );
 }
 
-export function Twin({ theme = "dark", className, hint = true }: { theme?: "dark" | "black" | "light"; className?: string; hint?: boolean }) {
+export function Twin({ theme = "dark", className, hint = true, colors }: { theme?: "dark" | "black" | "light"; className?: string; hint?: boolean; colors?: SceneColors }) {
   const { building, setpointDelta, nightSetback, shadeWest } = useVortex();
   const [selected, setSelected] = React.useState<string | null>(null);
   const zones: ZoneView[] = React.useMemo(
@@ -172,7 +172,7 @@ export function Twin({ theme = "dark", className, hint = true }: { theme?: "dark
   const sel = zones.find((z) => z.id === selected) ?? null;
   return (
     <div className={cn("relative", className ?? "h-[520px] lg:h-auto lg:min-h-[760px]")}>
-      <TwinCanvas zones={zones} floors={building.floors} cols={building.cols} selected={selected} onSelect={setSelected} shadeWest={shadeWest} theme={theme} />
+      <TwinCanvas zones={zones} floors={building.floors} cols={building.cols} selected={selected} onSelect={setSelected} shadeWest={shadeWest} theme={theme} colors={colors} />
       {hint && (
         <p className={cn("pointer-events-none absolute bottom-6 left-6 text-[13px] md:left-10", theme === "light" ? "text-ink/50" : "text-white/45")}>
           Tap a room to see why.
