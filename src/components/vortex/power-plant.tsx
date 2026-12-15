@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Stat } from "@/components/ui/stat";
 import { fmt } from "@/lib/utils";
 import { useVortex, useWhatIf } from "./store";
-import { BillSurpriseAlert } from "./bill-alert";
 
 export const CHART = {
   cooling: "#102b3f",
@@ -51,8 +50,7 @@ export function PowerPlantView() {
 
   return (
     <div className="space-y-6">
-      <BillSurpriseAlert />
-      <Card className="border-[#c4e6da] bg-mist">
+      <Card>
         <CardContent className="grid grid-cols-2 gap-x-4 gap-y-6 py-6 lg:grid-cols-4">
           <Stat label="Peak today" value={`${fmt(peak, 1)} kW`} sub={`at ${peakHour.hour}`} tone="heat" />
           <Stat label="Cooling today" value={`${Math.round((coolingDaily / dailyKwh) * 100)}%`} sub={`${fmt(coolingDaily)} of ${fmt(dailyKwh)} kWh`} />

@@ -1,125 +1,146 @@
 "use client";
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import { BUILDINGS } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { useVortex } from "./store";
-import { DesertDrop } from "./desert-drop";
-import { LiveTwin } from "./live-twin";
+import { Home } from "./home";
 import { BillScan } from "./bill-scan";
 import { PowerPlantView } from "./power-plant";
-import { HeatPlan } from "./heat-plan";
 import { Ledger } from "./ledger";
 import { SavingsStatement } from "./savings";
 import { ZoneRanking } from "./zone-ranking";
 import { AskVortex } from "./ask-vortex";
-import { BillSurpriseAlert } from "./bill-alert";
 
-const TABS = [
-  { id: "twin", label: "Building" },
-  { id: "scan", label: "Scan a bill" },
-  { id: "plant", label: "Load" },
-  { id: "zones", label: "Rooms" },
-  { id: "plan", label: "Heat Plan" },
-  { id: "savings", label: "Savings" },
-  { id: "ledger", label: "Ledger" },
-  { id: "ask", label: "Ask" },
+/** The homeowner sees one page. The detail screens stay one click away for building managers and judges. */
+const DETAIL = [
+  { id: "plant", label: "Daily load" },
+  { id: "zones", label: "Every room" },
+  { id: "savings", label: "Savings statement" },
+  { id: "ledger", label: "Emissions report" },
 ] as const;
-type TabId = (typeof TABS)[number]["id"];
+type View = "home" | "scan" | "ask" | (typeof DETAIL)[number]["id"];
+const VIEWS: View[] = ["home", "scan", "ask", ...DETAIL.map((d) => d.id)];
+
+// Old deep links (?tab=twin, ?tab=plan) land on the home page.
+const ALIAS: Record<string, View> = { twin: "home", plan: "home" };
 
 export function AppShell() {
   const { building, setBuildingId, demoMode } = useVortex();
-  const [tab, setTab] = React.useState<TabId>("twin");
+  const [view, setViewState] = React.useState<View>("home");
+
+  const setView = React.useCallback((v: View) => {
+    setViewState(v);
+    window.scrollTo({ top: 0 });
+  }, []);
 
   React.useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
-    if (t && TABS.some((x) => x.id === t)) setTab(t as TabId);
+    if (!t) return;
+    const v = ALIAS[t] ?? (VIEWS.includes(t as View) ? (t as View) : null);
+    if (v) setViewState(v);
   }, []);
 
-  // Number keys 1-8 jump between screens during the live demo.
+  // Demo keys: 1 home, 2 scan, 3 ask, 4-7 detail screens.
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
       if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
       const n = Number(e.key);
-      if (n >= 1 && n <= TABS.length) setTab(TABS[n - 1].id);
+      if (n >= 1 && n <= VIEWS.length) setView(VIEWS[n - 1]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [setView]);
+
+  const detail = DETAIL.find((d) => d.id === view);
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 bg-midnight text-white print:hidden">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-end gap-x-8 gap-y-3 px-5 pt-4 md:px-8">
-          <div className="flex items-baseline gap-2 pb-3">
-            <span className="font-display text-[26px] font-semibold leading-none tracking-tight text-white">Vortex</span>
-            <span
-              title={demoMode ? "Offline demo data (Ctrl+Shift+D)" : "Live"}
-              className={cn("h-2 w-2 translate-y-[-3px] rounded-full", demoMode ? "bg-[#9fb6c2]" : "bg-accent shadow-[0_0_0_3px_rgba(32,191,169,0.25)]")}
-            />
-          </div>
-
-          <div className="pb-3">
-            <div className="label !text-[#8fb0bf]">Site</div>
-            <div className="relative mt-0.5 inline-flex items-center">
+    <div className="min-h-screen bg-white">
+      <header className="sticky top-0 z-40 border-b border-hair bg-white/95 backdrop-blur print:hidden">
+        <div className="mx-auto grid h-[72px] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-6 md:px-10">
+          <div className="relative inline-flex items-center justify-self-start">
             <select
               aria-label="Building"
               value={building.id}
               onChange={(e) => setBuildingId(e.target.value)}
-              className="-ml-2 cursor-pointer appearance-none [field-sizing:content] rounded-md bg-transparent py-1 pl-2 pr-7 text-[15px] font-medium text-white transition-colors hover:bg-white/10"
+              className="cursor-pointer appearance-none bg-transparent py-1 pr-6 text-[13px] text-ink-2 [field-sizing:content] hover:text-ink"
             >
               {BUILDINGS.map((b) => (
-                <option key={b.id} value={b.id} className="text-midnight">
-                  {b.name}, {b.area.replace(", Al Dhafra", "")}
+                <option key={b.id} value={b.id}>
+                  {b.name}
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-1.5 h-4 w-4 text-[#8fb0bf]" />
-            </div>
+            <ChevronDown className="pointer-events-none absolute right-0 h-3.5 w-3.5 text-muted" />
           </div>
 
-          <div className="ml-auto pb-3">
-            <DesertDrop />
-          </div>
-        </div>
-        <nav aria-label="Screens" className="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-3 [scrollbar-width:none] md:px-6">
-          {TABS.map((t, i) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              aria-current={tab === t.id ? "page" : undefined}
-              title={`Press ${i + 1}`}
-              className={cn(
-                "relative shrink-0 rounded-t-md px-2.5 pb-3 pt-1.5 text-[14.5px] font-medium transition-colors duration-150 focus-visible:-outline-offset-2",
-                "after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:rounded-t-full after:transition-colors after:duration-200",
-                tab === t.id ? "text-white after:bg-accent" : "text-[#9fb6c2] after:bg-transparent hover:text-white hover:after:bg-white/20"
-              )}
-            >
-              {t.label}
+          <button onClick={() => setView("home")} className="flex items-center gap-2" aria-label="Vortex home">
+            <span className="font-display text-[22px] font-normal uppercase tracking-[0.32em] text-midnight">Vortex</span>
+            <span
+              title={demoMode ? "Offline demo data (Ctrl+Shift+D)" : "Live"}
+              className={cn("h-1.5 w-1.5 rounded-full", demoMode ? "bg-[#c2ccd1]" : "bg-accent")}
+            />
+          </button>
+
+          <nav className="flex items-center gap-7 justify-self-end text-[13px]" aria-label="Main">
+            <button onClick={() => setView("scan")} className={cn("nav-link", view === "scan" && "is-active")}>
+              Scan a bill
             </button>
-          ))}
-        </nav>
+            <button onClick={() => setView("ask")} className={cn("nav-link", view === "ask" && "is-active")}>
+              Ask
+            </button>
+          </nav>
+        </div>
       </header>
 
-      <main key={tab} className="screen-in mx-auto max-w-[1440px] space-y-6 px-5 py-7 md:px-8">
-        {tab === "twin" && (
-          <>
-            <BillSurpriseAlert onPlan={() => setTab("plan")} />
-            <LiveTwin />
-          </>
-        )}
-        {tab === "scan" && <BillScan onDone={() => setTab("twin")} />}
-        {tab === "plant" && <PowerPlantView />}
-        {tab === "zones" && <ZoneRanking />}
-        {tab === "plan" && <HeatPlan />}
-        {tab === "savings" && <SavingsStatement />}
-        {tab === "ledger" && <Ledger />}
-        {tab === "ask" && <AskVortex />}
-      </main>
+      {view === "home" ? (
+        <main key="home" className="screen-in">
+          <Home />
+        </main>
+      ) : (
+        <main key={view} className="screen-in mx-auto max-w-[1200px] px-6 pb-24 pt-10 md:px-10">
+          <button onClick={() => setView("home")} className="link-quiet mb-10 inline-flex items-center gap-2 !text-[13px]">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back
+          </button>
+          {view === "scan" && (
+            <BillScan
+              onDone={() => {
+                setViewState("home");
+                setTimeout(() => document.getElementById("plan")?.scrollIntoView({ behavior: "smooth" }), 450);
+              }}
+            />
+          )}
+          {view === "ask" && <AskVortex />}
+          {detail && (
+            <>
+              {view === "plant" && <PowerPlantView />}
+              {view === "zones" && <ZoneRanking />}
+              {view === "savings" && <SavingsStatement />}
+              {view === "ledger" && <Ledger />}
+            </>
+          )}
+        </main>
+      )}
 
-      <footer className="mx-auto max-w-[1440px] border-t border-rule-2 px-5 py-6 text-[13px] text-muted md:px-8 print:hidden">
-        Tatweer Edition 2, Environment track. The buildings and readings shown are sample data until our pilot readings come in on 14 Dec.
+      <footer className="bg-midnight text-white/60 print:hidden">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-6 py-14 md:flex-row md:items-start md:justify-between md:px-10">
+          <div>
+            <p className="eyebrow !text-white/45">For building managers</p>
+            <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
+              {DETAIL.map((d) => (
+                <li key={d.id}>
+                  <button onClick={() => setView(d.id)} className={cn("hover:text-white", view === d.id && "text-white")}>
+                    {d.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="max-w-[44ch] text-[12.5px] leading-relaxed text-white/45 md:text-right">
+            Sample data until pilot readings replace it.
+          </p>
+        </div>
       </footer>
     </div>
   );

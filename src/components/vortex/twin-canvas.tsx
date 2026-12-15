@@ -66,13 +66,13 @@ function ZoneBox({
         <planeGeometry args={[W * 0.78, H * 0.42]} />
         <meshStandardMaterial color="#102b3f" roughness={0.2} metalness={0.3} transparent opacity={0.75} />
       </mesh>
-      <Html center distanceFactor={9} position={[0, -0.36, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
+      <Html center zIndexRange={[20, 0]} distanceFactor={9} position={[0, -0.36, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
         <div
           style={{ fontFamily: "var(--font-plex-sans)", fontVariantNumeric: "tabular-nums" }}
           className={`flex items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-semibold shadow-[0_1px_3px_rgba(16,43,63,0.35)] ${selected ? "bg-[#20bfa9] text-[#102b3f]" : "bg-white text-[#102b3f]"}`}
         >
-          <span className="opacity-60">{zone.id}</span>
-          {zone.tempC.toFixed(1)}°
+          <span className="font-medium opacity-70">{zone.name}</span>
+          {Math.round(zone.tempC)}°
         </div>
       </Html>
     </group>
@@ -97,7 +97,7 @@ export default function TwinCanvas({
   const width = cols * (W + 0.04);
   const height = floors * FLOOR;
   return (
-    <Canvas shadows camera={{ position: [6.5, 4.6, 7], fov: 38 }} onPointerMissed={() => onSelect(null)} dpr={[1, 2]}>
+    <Canvas shadows camera={{ position: [8.2, 5.6, 8.8], fov: 36 }} onPointerMissed={() => onSelect(null)} dpr={[1, 2]}>
       <color attach="background" args={["#102b3f"]} />
       <fog attach="fog" args={["#102b3f", 14, 30]} />
       <hemisphereLight args={["#f4fbf9", "#36566a", 1.0]} />

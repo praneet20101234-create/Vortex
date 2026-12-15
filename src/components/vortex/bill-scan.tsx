@@ -1,10 +1,6 @@
 "use client";
 import * as React from "react";
-import { Upload, FileText, Check, Loader2, ScanLine, ArrowRight } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Stat } from "@/components/ui/stat";
+import { Upload, FileText, Loader2, ArrowRight } from "lucide-react";
 import { cn, fmt, sleep } from "@/lib/utils";
 import type { ScanResult } from "@/lib/types";
 import { useVortex } from "./store";
@@ -52,7 +48,12 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
     await sleep(350);
     if (res.result) {
       setScan(res.result);
-      if (res.fallback && file) setWarning(`Live read unavailable (${res.fallback}). Showing the cached sample bill.`);
+      if (res.fallback && file) setWarning(`We couldn't read this bill live (${res.fallback}), so this is the sample bill.`);
+      else if (onDone) {
+        setStep(STEPS.length);
+        onDone();
+        return;
+      }
     } else {
       setWarning(res.error ?? "Scan failed");
     }
@@ -66,15 +67,19 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[420px_1fr]">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            Scan a bill
-          </CardTitle>
-          <CardDescription>Take a photo of a TAQA or DEWA bill, or upload the PDF. We read the kWh, the amount and the month. The rest is arithmetic.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <div className="mx-auto max-w-[720px] text-center">
+      {!scan && (
+        <>
+          <p className="eyebrow">Scan a bill</p>
+          <h1 className="display mt-5 text-[clamp(40px,5vw,60px)] leading-[1.05] text-midnight">Show us your electricity bill.</h1>
+          <p className="mx-auto mt-5 max-w-[46ch] text-[17px] leading-relaxed text-ink-2">
+            A photo of your TAQA or DEWA bill is enough.
+          </p>
+        </>
+      )}
+
+      {!scan && !busy && (
+        <div className="mt-12">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -89,31 +94,12 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
             }}
             onClick={() => inputRef.current?.click()}
             className={cn(
-              "group flex h-60 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-lg border-2 border-dashed text-center transition-colors duration-150",
-              drag ? "border-accent bg-accent-soft" : "border-rule bg-sand hover:border-accent hover:bg-mist/50"
+              "flex h-56 cursor-pointer flex-col items-center justify-center gap-3 border transition-colors duration-200",
+              drag ? "border-midnight bg-sand" : "border-hair hover:border-ink-2"
             )}
           >
-            {preview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="Bill preview" className="h-full w-full object-contain" />
-            ) : fileName ? (
-              <div className="flex flex-col items-center gap-2 text-ink-2">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-mist text-midnight">
-                  <FileText className="h-7 w-7" />
-                </span>
-                <span className="text-[14px] font-medium">{fileName}</span>
-              </div>
-            ) : (
-              <>
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-paper text-accent-ink shadow-[0_1px_3px_rgba(16,43,63,0.12)] transition-transform duration-150 group-hover:-translate-y-0.5">
-                  <Upload className="h-5 w-5" />
-                </span>
-                <div className="text-[15px] text-ink">
-                  Drop a bill photo or PDF here
-                  <div className="mt-0.5 text-[13px] text-muted">or tap to take a photo</div>
-                </div>
-              </>
-            )}
+            <Upload className="h-5 w-5 text-ink-2" strokeWidth={1.5} />
+            <span className="text-[15px] text-ink">Drop a photo or PDF, or tap to take one</span>
             <input
               ref={inputRef}
               type="file"
@@ -126,95 +112,77 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
               }}
             />
           </div>
-          <Button
-            variant="secondary"
-            className="w-full"
-            disabled={busy}
+          <button
+            className="link-quiet mt-8"
             onClick={() => {
               setFileName("TAQA_Nov-2026_Ruwais.pdf");
               setPreview(null);
               void run(null);
             }}
           >
-            Try it with a sample TAQA bill
-          </Button>
-          <p className="text-[13px] leading-snug text-muted">
-            Names and account numbers are masked before anything is saved. We only keep kWh, AED and month.
+            No bill to hand? Try a sample TAQA bill
+          </button>
+          <p className="mt-10 text-[12.5px] text-muted">Your name and account number are hidden. We only keep the amount and the month.</p>
+        </div>
+      )}
+
+      {busy && (
+        <div className="mx-auto mt-12 max-w-[420px]">
+          {preview && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="Your bill" className="mb-8 h-40 w-full border border-hair object-contain" />
+          )}
+          {!preview && fileName && (
+            <div className="mb-8 flex items-center gap-3 border-b border-hair pb-4 text-[14px] text-ink-2">
+              <FileText className="h-4 w-4" strokeWidth={1.5} /> {fileName}
+            </div>
+          )}
+          <p className="flex items-center justify-center gap-3 text-[17px] text-ink">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {step < 2 ? "Reading your bill…" : "Working out what went on cooling…"}
           </p>
-        </CardContent>
-      </Card>
+        </div>
+      )}
 
-      <div className="flex flex-col gap-6">
-        <Card>
-          <CardContent>
-            <div className="label mb-3">{step < 0 ? "What happens next" : step < STEPS.length ? "Reading your bill" : "Done"}</div>
-            <ol className="space-y-3">
-              {STEPS.map((s, i) => {
-                const done = step > i;
-                const active = step === i;
-                return (
-                  <li key={s} className={cn("flex items-center gap-3 text-[15px] transition-colors duration-200", done ? "text-ink" : active ? "font-medium text-accent-ink" : "text-muted")}>
-                    <span
-                      className={cn(
-                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors duration-200",
-                        done ? "border-accent bg-accent text-midnight" : active ? "border-accent bg-paper" : "border-rule bg-paper"
-                      )}
-                    >
-                      {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : active ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="num text-[12px]">{i + 1}</span>}
-                    </span>
-                    {s}
-                  </li>
-                );
-              })}
-            </ol>
-            {warning && (
-              <div className="mt-4 flex items-start gap-2 rounded-md bg-heat-soft px-3 py-2.5 text-[13px] text-heat">
-                {warning}
+      {warning && <p className="mt-8 text-[14px] text-heat">{warning}</p>}
+
+      {scan && !busy && (
+        <div className="animate-in">
+          <p className="eyebrow">
+            {scan.utility.split(" (")[0]} · {new Date(scan.billing_month + "-01").toLocaleString("en-GB", { month: "long", year: "numeric" })}
+            {scan.source === "claude" ? " · read by Claude" : " · sample bill"}
+          </p>
+          <h1 className="display mt-8 text-[clamp(64px,9vw,112px)] leading-none text-midnight">
+            {scan.cooling_share_pct}
+            <span className="text-[0.45em]">%</span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-[28ch] font-display text-[clamp(22px,2.4vw,30px)] font-light leading-snug text-ink">
+            of your AED {fmt(scan.amount_aed)} bill went on air conditioning.
+          </p>
+          <dl className="mx-auto mt-14 grid max-w-[620px] grid-cols-3 border-y border-hair">
+            {[
+              ["Electricity", `${fmt(scan.kwh)} kWh`],
+              ["Desalinated water", `${fmt(scan.water_litres)} L`],
+              ["CO₂", `${fmt(scan.co2_kg)} kg`],
+            ].map(([k, v], i) => (
+              <div key={k} className={cn("px-3 py-6", i > 0 && "border-l border-hair")}>
+                <dt className="eyebrow !text-[10.5px]">{k}</dt>
+                <dd className="num mt-2 text-[22px] text-ink">{v}</dd>
               </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {!scan && !busy && (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-rule px-6 py-14 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-mist text-accent-ink">
-              <ScanLine className="h-6 w-6" />
-            </span>
-            <div className="font-display text-[20px] text-midnight">Your bill&apos;s numbers show up here</div>
-            <p className="max-w-sm text-[14px] text-muted">Electricity, how much of it went to cooling, and the desalinated water and CO₂ behind it.</p>
+            ))}
+          </dl>
+          {onDone && (
+            <button className="btn-primary mt-14" onClick={onDone}>
+              Show me what to do <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
+          <div className="mt-8">
+            <button className="link-quiet !text-[13px]" onClick={() => { setScan(null); setStep(-1); setFileName(null); setPreview(null); }}>
+              Scan another bill
+            </button>
           </div>
-        )}
-        {scan && (
-          <Card className="animate-in">
-            <CardHeader className="flex-row items-start justify-between">
-              <div>
-                <CardTitle>
-                  {scan.utility} · {new Date(scan.billing_month + "-01").toLocaleString("en-GB", { month: "long", year: "numeric" })}
-                </CardTitle>
-                <CardDescription>{scan.notes}</CardDescription>
-              </div>
-              <Badge variant={scan.source === "claude" ? "default" : "muted"} className={scan.source === "claude" ? "!bg-accent !text-midnight" : ""}>
-                {scan.source === "claude" ? "Read by Claude" : "Sample bill"} · {Math.round(scan.confidence * 100)}% sure
-              </Badge>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3">
-                <Stat label="Electricity" value={`${fmt(scan.kwh)} kWh`} sub={`AED ${fmt(scan.amount_aed, 2)}`} />
-                <Stat label="Went to cooling" tone="heat" value={`${scan.cooling_share_pct}%`} sub={`${fmt(scan.cooling_kwh)} kWh on AC`} />
-                <Stat label="CO₂" tone="good" value={`${fmt(scan.co2_kg)} kg`} sub="Abu Dhabi grid factor" />
-                <Stat label="Desalinated water" tone="water" value={`${fmt(scan.water_litres)} litres`} sub="needed to run that cooling" />
-                <Stat label="Brine back to the Gulf" tone="water" value={`${fmt(scan.brine_litres)} litres`} sub="discharged off Al Dhafra" />
-                <Stat label="In 1.5 L bottles" tone="water" value={`${fmt(Math.round(scan.water_litres / 1.5))} bottles`} sub="for scale" />
-              </div>
-              {onDone && (
-                <Button className="mt-6 w-full" size="lg" onClick={onDone}>
-                  See it room by room <ArrowRight />
-                </Button>
-              )}
-            </CardContent>
-          </Card>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

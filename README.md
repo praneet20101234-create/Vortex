@@ -6,7 +6,11 @@ Vortex turns a building's electricity bill into a clear picture of how much of i
 
 > Demo data: the three buildings, bills and pilot readings in the app are sample data. Real pilot readings replace them from 14 Dec 2026.
 
-## What works today (Check-in 2, 10 Dec)
+## What the homeowner sees (15 Dec redesign)
+
+One page, three moments: **the bill** (how much, and how much of it cooled rooms that didn't need it), **three things to do** this week next to the 3D building (tick them and the building cools and the monthly saving adds up, then send the plan to WhatsApp), and **what changed** since the plan started. Scan a bill and Ask sit in the header. The detail screens below are in the footer under "For building managers". Keys: `1` home, `2` scan, `3` ask, `4`-`7` detail screens.
+
+## Screens behind it
 
 | Screen | What it does | Key |
 |---|---|---|
