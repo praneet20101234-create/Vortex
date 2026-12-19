@@ -119,7 +119,7 @@ export function AppShell() {
       </main>
 
       <footer className="mx-auto max-w-[1440px] border-t border-rule-2 px-5 py-6 text-[13px] text-muted md:px-8 print:hidden">
-        Tatweer Edition 2, Environment track. The buildings and readings shown are sample data until our pilot readings come in on 14 Dec.
+        Tatweer Edition 2, Environment track. All buildings, bills and readings shown are sample data.
       </footer>
     </div>
   );
