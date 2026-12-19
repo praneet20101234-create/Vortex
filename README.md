@@ -8,7 +8,7 @@ Vortex reads a TAQA or DEWA bill from a photo, shows how much of it went to cool
 
 **Live demo:** https://jazzy-puppy-8bd48d.netlify.app · **Video:** [add link] · **Deck:** [add link]
 
-> All buildings, bills and readings in the app are sample data. No real person's bill or name is stored in this repository.
+> All buildings, bills and readings in the app are sample data. No real person's bill is stored in this repository.
 
 ## Proof
 
@@ -61,7 +61,7 @@ Free for homes. **Ledger** at AED 500 per site per month for businesses that mus
 
 ## Data and consent
 
-Bills are collected only with consent. Names and account numbers are masked, and only kWh, AED and billing month are kept. Tester bills, photos and names are never committed.
+Bills are collected only with consent. Names and account numbers are masked, and only kWh, AED and billing month are kept. Tester bills and photos are never committed.
 
 ## AI tools used
 

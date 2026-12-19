@@ -2,14 +2,14 @@
 
 ## Milestone 3 test (15 Dec 2026)
 
-We put the working core (scan a bill, see the cooling footprint, get a Heat Plan) in front of real people on 15 Dec 2026 and recorded their feedback with consent. No bills, photos or names of testers are stored in this public repository.
+We put the working core (scan a bill, see the cooling footprint, get a Heat Plan) in front of real people on 15 Dec 2026 and recorded their feedback with consent. No tester bills or photos are stored in this public repository; testers are named with their agreement.
 
 | | |
 |---|---|
 | Date | 15 Dec 2026 |
 | Testers | 3 people: Jeetesh Hardashani (Managing Director, Historic Charm Real Estate), Bhavya (designer and growing entrepreneur), Mr Sunil (New Age Insurance Brokers) |
 | What they did | Opened the live demo, scanned a sample bill, explored the 3D building and read the WhatsApp Heat Plan |
-| Consent | Verbal or written consent to record feedback; quotes used without names |
+| Consent | Verbal or written consent to record feedback |
 
 ## What they told us
 
