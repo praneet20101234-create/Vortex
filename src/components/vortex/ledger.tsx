@@ -88,7 +88,7 @@ export function Ledger() {
           </table>
         </div>
         <p className="text-[13px] leading-relaxed text-muted">
-          Method: kWh from utility bills read by Claude and checked by the owner. CO₂e = kWh × grid factor. Water = cooling kWh × water
+          Method: kWh from utility bills read from the bill and checked by the owner. CO₂e = kWh × grid factor. Water = cooling kWh × water
           factor, traced to the Mirfa and Shuweihat desalination plants serving Al Dhafra. Factors and sources: docs/problem.md.
         </p>
       </CardContent>

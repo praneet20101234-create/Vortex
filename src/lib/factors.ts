@@ -1,5 +1,5 @@
 /**
- * Footprint factors used by Vortex. The AI only extracts numbers from a bill;
+ * Footprint factors used by Vortex. The bill reader only extracts numbers from a bill;
  * every footprint figure is computed from these fixed, cited factors.
  * Sources and caveats are listed in docs/problem.md. Treat values marked
  * "assumption" as working estimates until the team confirms a primary source.

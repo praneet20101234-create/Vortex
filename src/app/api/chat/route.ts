@@ -1,4 +1,4 @@
-import { claude, hasClaude, BASE_PARAMS } from "@/lib/claude";
+import { modelClient, hasApiKey, BASE_PARAMS } from "@/lib/model-client";
 import { getBuilding } from "@/lib/data";
 import { buildSystemPrompt, fallbackAnswer } from "@/lib/chat-fallback";
 import type { ChatMessage } from "@/lib/types";
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   const last = body.messages[body.messages.length - 1]?.content ?? "";
   const headers = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" };
 
-  if (body.demo || !hasClaude()) {
+  if (body.demo || !hasApiKey()) {
     return new Response(streamText(fallbackAnswer(building, role, last)), { headers });
   }
 
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     async start(controller) {
       let sent = false;
       try {
-        const s = claude().beta.messages.stream({
+        const s = modelClient().beta.messages.stream({
           ...BASE_PARAMS,
           max_tokens: 2000,
           system: buildSystemPrompt(building, role),

@@ -21,7 +21,7 @@ Vortex reads a TAQA or DEWA bill from a photo, shows how much of it went to cool
 | Screen | What it does | Key |
 |---|---|---|
 | **Building (Live Twin)** | 3D building, every room coloured by wasted cooling. Drag the setpoint, toggle night setback or west shading, and watch AED, kWh, desalinated water and CO2 update. Click a room for its cause. | `1` |
-| **Scan a bill** | Upload a bill photo or PDF. Claude vision extracts kWh, AED and month; the server computes cooling share, water, brine and CO2 from fixed factors. | `2` |
+| **Scan a bill** | Upload a bill photo or PDF. A vision model reads kWh, AED and month; the server computes cooling share, water, brine and CO2 from fixed factors. | `2` |
 | **Load (Power Plant View)** | 24-hour load curve (cooling vs other), 12 months of bills, and the **Bill Surprise Alert**. | `3` |
 | **Rooms** | Rooms ranked by waste, with the cause and the AED a fix is worth. | `4` |
 | **Heat Plan** | WhatsApp-style weekly plan for owner or tenant, English or Arabic. | `5` |
@@ -30,7 +30,7 @@ Vortex reads a TAQA or DEWA bill from a photo, shows how much of it went to cool
 | **Ask** | One chatbot, two voices: money for the owner, comfort for the tenant. Answers Arabic in Arabic. | `8` |
 | **Desert Drop** | Header counter of desalinated water saved across all Vortex buildings. | |
 
-**Demo Mode:** press `Ctrl+Shift+D` (or `Cmd+Shift+D`), or open `/?demo=1`. Every AI call then uses cached answers instantly with no network. The app also falls back to cached answers if the API key is missing or the network drops.
+**Demo Mode:** press `Ctrl+Shift+D` (or `Cmd+Shift+D`), or open `/?demo=1`. Every bill read and chat reply then uses cached answers instantly with no network. The app also falls back to cached answers if the API key is missing or the network drops.
 
 Deep links: `/?tab=scan`, `/?tab=plan`, `/?tab=ledger`, and so on.
 
@@ -48,10 +48,10 @@ npm run dev                  # http://localhost:3000
 
 - Next.js 15 (App Router) + TypeScript, Tailwind CSS v4, shadcn-style UI, Lucide icons
 - 3D twin: three.js via @react-three/fiber and drei; charts: Recharts
-- AI: Claude API (`@anthropic-ai/sdk`, model `claude-opus-5-5`)
+- Bill reading and chat: Anthropic API
   - `POST /api/scan-bill`: image or PDF in, JSON out (`utility`, `billing_month`, `kwh`, `amount_aed`, `cooling_share_pct`, `cooling_kwh`, `water_litres`, `brine_litres`, `co2_kg`, `confidence`)
   - `POST /api/chat`: streamed text, role-aware prompt built from the building's data
-- The AI only reads numbers from the bill. Footprints come from fixed factors in `src/lib/factors.ts`, documented in [docs/problem.md](docs/problem.md).
+- The model only reads numbers from the bill. Footprints come from fixed factors in `src/lib/factors.ts`, documented in [docs/problem.md](docs/problem.md).
 
 ## How Vortex keeps going
 
@@ -65,11 +65,11 @@ Bills are collected only with consent. Names and account numbers are masked, and
 
 ## AI tools used
 
-Claude API inside the app, Claude Code to build it, Claude for planning. Details: [docs/ai-tools.md](docs/ai-tools.md).
+Declared in [docs/ai-tools.md](docs/ai-tools.md).
 
 ## Team
 
-Praneet Ganapuram (lead, product, AI) · Daksh Sudharshan (lead engineer) · Arush Gupta (business, partnerships, frontend) · Aarav Jain (user testing, demo, frontend)
+Praneet Ganapuram (lead, product) · Daksh Sudharshan (lead engineer) · Arush Gupta (business, partnerships, frontend) · Aarav Jain (user testing, demo, frontend)
 
 ## Licence
 

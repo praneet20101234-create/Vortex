@@ -10,7 +10,7 @@ export type ScanResult = {
   brine_litres: number;
   co2_kg: number;
   confidence: number;
-  source: "claude" | "demo";
+  source: "scan" | "demo";
   notes: string;
 };
 
