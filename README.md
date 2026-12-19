@@ -6,7 +6,7 @@ In Al Dhafra, cooling a room costs seawater. Most electricity here comes from ga
 
 Vortex reads a TAQA or DEWA bill from a photo, shows how much of it went to cooling and what that cost in desalinated water, brine and CO2, then sends a weekly WhatsApp **Heat Plan** with three simple actions. The next bill becomes a weather-adjusted **Savings Statement**. No hardware, no installer.
 
-**Live demo:** https://jazzy-puppy-8bd48d.netlify.app · **Video:** [add link] · **Deck:** [add link]
+**Live demo:** https://jazzy-puppy-8bd48d.netlify.app · **Video:** https://www.youtube.com/watch?v=nGyN_-2Phjk · **Deck:** [add link]
 
 > All buildings, bills and readings in the app are sample data. No real person's bill is stored in this repository.
 
