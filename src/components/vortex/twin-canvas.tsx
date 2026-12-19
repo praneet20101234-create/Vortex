@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { Zone } from "@/lib/types";
 
 export type ZoneView = Zone & { heat: number };
+export type SceneColors = { bg: string; ground: string; sky: string; grid1: string; grid2: string; slab?: string };
 
 // Ramp: mist green (fine) -> soft terracotta -> terracotta (wasting)
 const STONE = new THREE.Color("#d9f0e9");
@@ -30,11 +31,13 @@ function ZoneBox({
   cols,
   selected,
   onSelect,
+  annotate = false,
 }: {
   zone: ZoneView;
   cols: number;
   selected: boolean;
   onSelect: (id: string) => void;
+  annotate?: boolean;
 }) {
   const mat = React.useRef<THREE.MeshStandardMaterial>(null);
   const target = React.useMemo(() => heatColor(zone.heat), [zone.heat]);
@@ -59,22 +62,31 @@ function ZoneBox({
       >
         <boxGeometry args={[W, H, D]} />
         <meshStandardMaterial ref={mat} color={target} roughness={0.9} metalness={0} />
-        <Edges color={selected ? "#20bfa9" : "#5f7682"} lineWidth={selected ? 2 : 1} />
+        <Edges color={selected ? "#20bfa9" : annotate ? "#1e2b33" : "#5f7682"} lineWidth={selected ? 2 : 1} />
       </mesh>
       {/* glazing band on the street face */}
       <mesh position={[0, 0.08, D / 2 + 0.006]}>
         <planeGeometry args={[W * 0.78, H * 0.42]} />
         <meshStandardMaterial color="#102b3f" roughness={0.2} metalness={0.3} transparent opacity={0.75} />
       </mesh>
-      <Html center distanceFactor={9} position={[0, -0.36, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
+      {annotate ? (
+        <Html zIndexRange={[20, 0]} distanceFactor={9} position={[-W / 2 + 0.12, H / 2 - 0.1, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
+          <div style={{ fontFamily: "var(--font-plex-mono)" }} className="-translate-y-full whitespace-nowrap border-l-2 border-[var(--sr-fg,#fff)] bg-[var(--sr-bg,#0a0d0f)]/85 px-1.5 py-1 text-[9px] uppercase leading-[1.3] tracking-[0.06em] text-[var(--sr-fg,#fff)]">
+            <div className={selected ? "text-[#20bfa9]" : ""}>{zone.id} {zone.name}</div>
+            <div className="opacity-65">{zone.tempC.toFixed(1)} °C · AC {zone.hoursOn} h/day</div>
+          </div>
+        </Html>
+      ) : (
+      <Html center zIndexRange={[20, 0]} distanceFactor={9} position={[0, -0.36, D / 2 + 0.02]} style={{ pointerEvents: "none" }}>
         <div
           style={{ fontFamily: "var(--font-plex-sans)", fontVariantNumeric: "tabular-nums" }}
           className={`flex items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-semibold shadow-[0_1px_3px_rgba(16,43,63,0.35)] ${selected ? "bg-[#20bfa9] text-[#102b3f]" : "bg-white text-[#102b3f]"}`}
         >
-          <span className="opacity-60">{zone.id}</span>
-          {zone.tempC.toFixed(1)}°
+          <span className="font-medium opacity-70">{zone.name}</span>
+          {Math.round(zone.tempC)}°
         </div>
       </Html>
+      )}
     </group>
   );
 }
@@ -86,6 +98,8 @@ export default function TwinCanvas({
   selected,
   onSelect,
   shadeWest,
+  theme = "dark",
+  colors,
 }: {
   zones: ZoneView[];
   floors: number;
@@ -93,14 +107,21 @@ export default function TwinCanvas({
   selected: string | null;
   onSelect: (id: string | null) => void;
   shadeWest: boolean;
+  theme?: "dark" | "black" | "light";
+  colors?: SceneColors;
 }) {
+  const T = colors ?? {
+    dark: { bg: "#102b3f", ground: "#18394f", sky: "#36566a", grid1: "", grid2: "" },
+    black: { bg: "#0a0d0f", ground: "#0d1114", sky: "#2a3035", grid1: "#1f2a31", grid2: "#121a20" },
+    light: { bg: "#e8dfd0", ground: "#ddd2bf", sky: "#b9a98f", grid1: "", grid2: "" },
+  }[theme];
   const width = cols * (W + 0.04);
   const height = floors * FLOOR;
   return (
-    <Canvas shadows camera={{ position: [6.5, 4.6, 7], fov: 38 }} onPointerMissed={() => onSelect(null)} dpr={[1, 2]}>
-      <color attach="background" args={["#102b3f"]} />
-      <fog attach="fog" args={["#102b3f", 14, 30]} />
-      <hemisphereLight args={["#f4fbf9", "#36566a", 1.0]} />
+    <Canvas shadows camera={{ position: [8.2, 5.6, 8.8], fov: 36 }} onPointerMissed={() => onSelect(null)} dpr={[1, 2]}>
+      <color attach="background" args={[T.bg]} />
+      <fog attach="fog" args={[T.bg, 14, 30]} />
+      <hemisphereLight args={["#f4fbf9", T.sky, 1.0]} />
       <directionalLight
         position={[-6, 9, 5]}
         intensity={1.8}
@@ -114,13 +135,13 @@ export default function TwinCanvas({
       />
       <group position={[0, -height / 2, 0]}>
         {zones.map((z) => (
-          <ZoneBox key={z.id} zone={z} cols={cols} selected={selected === z.id} onSelect={onSelect} />
+          <ZoneBox key={z.id} zone={z} cols={cols} selected={selected === z.id} onSelect={onSelect} annotate={theme === "black"} />
         ))}
         {/* floor slabs and roof parapet */}
         {Array.from({ length: floors + 1 }).map((_, i) => (
           <mesh key={i} position={[0, i * FLOOR + 0.03, 0]} castShadow receiveShadow>
             <boxGeometry args={[width + 0.24, 0.07, D + 0.24]} />
-            <meshStandardMaterial color="#e8f3ef" roughness={1} />
+            <meshStandardMaterial color={T.slab ?? "#e8f3ef"} roughness={1} />
           </mesh>
         ))}
         {/* west shade fins */}
@@ -134,10 +155,11 @@ export default function TwinCanvas({
             ))}
           </group>
         )}
+        {theme === "black" && <gridHelper args={[40, 40, T.grid1, T.grid2]} position={[0, 0.005, 0]} />}
         {/* ground */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
           <planeGeometry args={[60, 60]} />
-          <meshStandardMaterial color="#18394f" roughness={1} />
+          <meshStandardMaterial color={T.ground} roughness={1} />
         </mesh>
         <ContactShadows position={[0, 0.01, 0]} opacity={0.5} scale={16} blur={2.4} far={6} />
       </group>
