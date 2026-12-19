@@ -1,9 +1,7 @@
 "use client";
 import * as React from "react";
 import { Send } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import type { ChatMessage } from "@/lib/types";
 import { useVortex } from "./store";
@@ -11,13 +9,13 @@ import { fallbackAnswer } from "@/lib/chat-fallback";
 import { sleep } from "@/lib/utils";
 
 const SUGGESTIONS: Record<"owner" | "tenant", string[]> = {
-  owner: ["Why is my December bill so high?", "Which room should I fix first?", "How much desal water does my AC use?"],
+  owner: ["Why is my bill so high?", "Which room should I fix first?", "كيف أوفر في فاتورة الكهرباء؟"],
   tenant: ["I feel hot at 24 °C, what can I do?", "What can I do without spending money?", "كيف أوفر في فاتورة الكهرباء؟"],
 };
 
 export function AskVortex() {
   const { building, demoMode } = useVortex();
-  const [role, setRole] = React.useState<"owner" | "tenant">("owner");
+  const role = "owner" as "owner" | "tenant";
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -75,31 +73,15 @@ export function AskVortex() {
   }
 
   return (
-    <Card className="flex h-[680px] flex-col overflow-hidden">
-      <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
-        <div>
-          <CardTitle>Ask about this building</CardTitle>
-          <CardDescription>Answers use this building&apos;s own numbers. Owners get the money side, tenants get the comfort side.</CardDescription>
-        </div>
-        <Segmented
-          label="Answer as"
-          value={role}
-          onChange={setRole}
-          options={[
-            { value: "owner", label: "Owner" },
-            { value: "tenant", label: "Tenant" },
-          ]}
-        />
-      </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-4 bg-sand/60 pt-5">
+    <div className="mx-auto flex h-[calc(100vh-220px)] min-h-[520px] max-w-[860px] flex-col">
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
         <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto px-1">
           <div className="mx-auto h-full max-w-4xl space-y-4">
           {messages.length === 0 && (
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-midnight font-display text-[20px] text-accent">V</span>
-              <div>
-                <div className="font-display text-[22px] text-midnight">What do you want to know about {building.name}?</div>
-                <div className="mt-1 text-[14px] text-muted">Pick a question or type your own. Arabic works too.</div>
+                            <div>
+                <div className="display text-[44px] leading-tight text-midnight">Ask anything about your bill.</div>
+                <div className="mt-3 text-[15px] text-muted">In English or Arabic.</div>
               </div>
               <div className="flex max-w-2xl flex-wrap justify-center gap-2">
                 {SUGGESTIONS[role].map((s) => (
@@ -107,7 +89,7 @@ export function AskVortex() {
                     key={s}
                     onClick={() => ask(s)}
                     dir="auto"
-                    className="rounded-full border border-rule bg-paper px-4 py-2 text-[14px] text-ink-2 shadow-[0_1px_2px_rgba(16,43,63,0.05)] transition-colors duration-150 hover:border-accent hover:bg-mist/50 hover:text-ink"
+                    className="border border-hair px-4 py-2.5 text-[14px] text-ink-2 transition-colors duration-150 hover:border-ink-2 hover:text-ink"
                   >
                     {s}
                   </button>
@@ -125,8 +107,8 @@ export function AskVortex() {
                 className={cn(
                   "max-w-[72%] whitespace-pre-wrap px-4 py-3 text-[15.5px] leading-relaxed",
                   m.role === "user"
-                    ? "rounded-2xl rounded-br-md bg-midnight text-white"
-                    : "rounded-2xl rounded-bl-md border border-rule-2 bg-paper text-ink shadow-[0_1px_2px_rgba(16,43,63,0.05)]"
+                    ? "bg-midnight text-white"
+                    : "bg-sand text-ink"
                 )}
               >
                 {m.content || (
@@ -143,7 +125,7 @@ export function AskVortex() {
           </div>
         </div>
         <form
-          className="mx-auto flex w-full max-w-4xl gap-2 rounded-xl border border-rule bg-paper p-1.5 shadow-[0_1px_2px_rgba(16,43,63,0.05)] transition-colors focus-within:border-accent"
+          className="mx-auto flex w-full max-w-4xl gap-2 border-b border-ink-2 py-1.5 transition-colors focus-within:border-midnight"
           onSubmit={(e) => {
             e.preventDefault();
             void ask(input);
@@ -153,15 +135,15 @@ export function AskVortex() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             dir="auto"
-            placeholder={role === "owner" ? "Ask about your bill, rooms, savings…" : "Ask about comfort, habits, water…"}
+            placeholder="Type a question"
             aria-label="Your question"
             className="h-11 flex-1 bg-transparent px-3 text-[15.5px] text-ink placeholder:text-muted focus:outline-none focus-visible:outline-none"
           />
-          <Button type="submit" size="lg" aria-label="Send" disabled={busy || !input.trim()} className="rounded-lg">
+          <Button type="submit" size="lg" aria-label="Send" disabled={busy || !input.trim()} variant="whatsapp">
             <Send />
           </Button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

@@ -8,10 +8,10 @@ import { cn, sleep } from "@/lib/utils";
 import type { Building } from "@/lib/types";
 import { useVortex } from "./store";
 
-type Bubble = { from: "vortex" | "user"; text: string; time: string };
-type Audience = "owner" | "tenant";
+export type Bubble = { from: "vortex" | "user"; text: string; time: string };
+export type Audience = "owner" | "tenant";
 
-function planFor(b: Building, who: Audience, arabic: boolean): Bubble[] {
+export function planFor(b: Building, who: Audience, arabic: boolean): Bubble[] {
   const ranked = [...b.zones].sort((a, z) => z.wasteScore - a.wasteScore);
   const [z1, z2, z3] = ranked;
   const dec = b.monthlyKwh[11];

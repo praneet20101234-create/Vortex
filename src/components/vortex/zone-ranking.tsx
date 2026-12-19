@@ -7,9 +7,12 @@ import { useVortex } from "./store";
 export function ZoneRanking() {
   const { building } = useVortex();
   const dec = building.monthlyKwh[11];
-  const tariff = dec.aed / dec.kwh;
-  const ranked = [...building.zones].sort((a, z) => z.wasteScore - a.wasteScore);
-  const worthOf = (z: (typeof ranked)[number]) => Math.round(z.kwhToday * 30 * (z.wasteScore / 100) * 0.35 * tariff);
+  // Same total as the home page: the three actions recover 23% of the cooling bill, split by each room's waste.
+  const raw = (z: (typeof building.zones)[number]) => z.kwhToday * (z.wasteScore / 100);
+  const rawSum = building.zones.reduce((s, z) => s + raw(z), 0);
+  const wasted = ((dec.aed * dec.coolingPct) / 100) * 0.23;
+  const worthOf = (z: (typeof building.zones)[number]) => Math.round((wasted * raw(z)) / rawSum);
+  const ranked = [...building.zones].sort((a, z) => worthOf(z) - worthOf(a));
   const top3 = ranked.slice(0, 3).reduce((s, z) => s + worthOf(z), 0);
   const all = ranked.reduce((s, z) => s + worthOf(z), 0);
   return (
@@ -17,7 +20,7 @@ export function ZoneRanking() {
       <CardHeader className="flex-row flex-wrap items-end justify-between gap-4">
         <div>
           <CardTitle>Rooms, worst first</CardTitle>
-          <CardDescription className="mt-1.5">Ranked by how much cooling is wasted. The top three usually hold most of the savings.</CardDescription>
+          <CardDescription className="mt-1.5">Ranked by what fixing them is worth each month. The top three hold most of it.</CardDescription>
         </div>
         <div className="text-right">
           <div className="label">Top three, per month</div>
@@ -29,15 +32,12 @@ export function ZoneRanking() {
         </div>
       </CardHeader>
       <CardContent className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-sm">
+        <table className="w-full min-w-[560px] text-sm">
           <thead>
             <tr className="border-b border-rule text-left text-[11px] font-semibold uppercase tracking-[0.07em] text-muted">
               <th className="w-10 py-2.5 pr-2">#</th>
               <th className="py-2.5 pr-4">Room</th>
-              <th className="py-2.5 pr-4">Waste</th>
-              <th className="py-2.5 pr-4">Setpoint</th>
-              <th className="py-2.5 pr-4">AC on</th>
-              <th className="py-2.5 pr-4">Why</th>
+              <th className="py-2.5 pr-4">What is wrong</th>
               <th className="py-2.5 text-right">Worth fixing / month</th>
             </tr>
           </thead>
@@ -54,27 +54,10 @@ export function ZoneRanking() {
                       {z.name}
                     </div>
                     <div className="text-[13px] text-muted">
-                      Room {z.id} · faces {({ N: "north", S: "south", E: "east", W: "west" } as Record<string, string>)[z.facing] ?? z.facing}
+                      Room {z.id}
                     </div>
                   </td>
-                  <td className="py-3.5 pr-4">
-                    <div className="flex items-center gap-2.5">
-                      <div className="h-2 w-24 overflow-hidden rounded-full bg-rule-2">
-                        <div
-                          className={cn("h-full rounded-full", z.wasteScore > 65 ? "bg-heat" : z.wasteScore > 40 ? "bg-[#dcae94]" : "bg-accent")}
-                          style={{ width: `${z.wasteScore}%` }}
-                        />
-                      </div>
-                      <span className="num w-6 font-medium text-ink">{z.wasteScore}</span>
-                    </div>
-                  </td>
-                  <td className="num py-3.5 pr-4 text-ink">{z.setpointC} °C</td>
-                  <td className="py-3.5 pr-4">
-                    <span className="num text-ink">
-                      {z.hoursOn} h
-                    </span>
-                  </td>
-                  <td className="py-3.5 pr-4 text-[14.5px] text-ink-2">{z.issue}</td>
+                  <td className="py-3.5 pr-4 text-[14.5px] text-ink-2">{z.issue === "Normal" ? "Nothing to fix" : z.issue}</td>
                   <td className="py-3.5 pr-1 text-right">
                     <span className={cn("num text-[15px]", i < 3 ? "font-semibold text-heat" : "text-ink-2")}><span className="mr-1 text-[12px] font-medium opacity-70">AED</span>{fmt(worth)}</span>
                   </td>

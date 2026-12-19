@@ -4,6 +4,8 @@ import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
+const variant = process.env.VORTEX_VARIANT || "";
+const palette = process.env.VORTEX_PALETTE || "";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 mkdirSync(path.join(root, "dist"), { recursive: true });
 
@@ -39,8 +41,11 @@ const html = `<!DOCTYPE html>
 </head>
 <body class="antialiased">
 <div id="root"></div>
+${variant ? `<script>window.__VORTEX_VARIANT__=${JSON.stringify(variant)}</script>` : ""}
+${palette ? `<script>window.__VORTEX_PALETTE__=${JSON.stringify(palette)}</script>` : ""}
 <script>${code}</script>
 </body>
 </html>`;
-writeFileSync(path.join(root, "dist/vortex-demo.html"), html);
-console.log(`dist/vortex-demo.html ${(html.length / 1024 / 1024).toFixed(2)} MB`);
+const outName = `vortex-demo${variant ? "-" + variant : ""}${palette ? "-" + palette : ""}.html`;
+writeFileSync(path.join(root, "dist", outName), html);
+console.log(`dist/${outName} ${(html.length / 1024 / 1024).toFixed(2)} MB`);
