@@ -30,7 +30,7 @@ Four people reviewed Vortex and emailed the Tatweer judging committee (contact@t
 
 | Name | Role |
 |---|---|
-| Jeetesh Hardashani | Managing Director, Historic Charm Real Estate (operates across the UAE, including Al Dhafra; supports a pilot with properties in Al Dhafra) |
+| Jeetesh Hardashani | Managing Director, Historic Charm Real Estate (operates across the UAE, including Al Dhafra). Ran a detailed test session with the team on a sample building in Al Dhafra; the building and its readings were simulated. Supports a pilot with properties in Al Dhafra. |
 | Sunil Vadwani | Vice President, New Age Insurance Brokers |
 | Himanshu Madan | Account Partner, IBM Middle East and Africa |
 | Bhavya Madan | UI Designer and Entrepreneur |
