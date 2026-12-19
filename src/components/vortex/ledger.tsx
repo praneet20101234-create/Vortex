@@ -89,7 +89,7 @@ export function Ledger() {
         </div>
         <p className="text-[13px] leading-relaxed text-muted">
           Method: kWh from utility bills read from the bill and checked by the owner. CO₂e = kWh × grid factor. Water = cooling kWh × water
-          factor, traced to the Mirfa and Shuweihat desalination plants serving Al Dhafra. Factors and sources: docs/problem.md.
+          factor, an upper-bound estimate of the desalinated water linked to that power, to be checked with pilot data. Factors and sources: docs/sources.md.
         </p>
       </CardContent>
     </Card>

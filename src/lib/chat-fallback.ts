@@ -10,7 +10,7 @@ You are talking to the ${role === "owner" ? "OWNER / facility manager" : "TENANT
 Facts you may use (do not invent other numbers):
 - December forecast: ${dec.kwh.toLocaleString()} kWh, about AED ${dec.aed.toLocaleString()}, ${dec.coolingPct}% of it is cooling.
 - Each +1 °C of setpoint saves about 6% of cooling energy.
-- Each kWh of cooling avoided saves about 1.9 L of desalinated water (Mirfa / Shuweihat plants) and 0.42 kg CO2.
+- Each kWh of cooling avoided is linked to about 1.9 L of desalinated water and 0.42 kg CO2 (our estimates, see docs/sources.md).
 - Worst zones right now: ${worst.map((z) => `${z.id} ${z.name} (${z.issue}, setpoint ${z.setpointC} °C, AC on ${z.hoursOn} h/day)`).join("; ")}.
 Rules:
 - Answer in 2 to 4 short sentences or up to 3 bullets. Plain words, no jargon.
@@ -35,7 +35,7 @@ export function fallbackAnswer(b: Building, role: Role, question: string) {
       : `Most of the bill is the AC: about ${dec.coolingPct}% this month. The quickest win you control is ${worst.name}: ${worst.issue.toLowerCase()}. Set it to ${worst.setpointC + 2} °C and switch it off when the room is empty.`;
   }
   if (q.includes("water") || q.includes("desal") || q.includes("brine")) {
-    return `Every kWh of cooling you avoid saves about 1.9 L of desalinated water from Mirfa or Shuweihat, plus about 2.5 L of brine that would go back into the Gulf. A +2 °C change here saves roughly ${(save2 * 1.9).toLocaleString()} L this month.`;
+    return `By our estimate, every kWh of cooling you avoid is linked to about 1.9 L of desalinated water and about 2.5 L of brine returned to the Gulf. A +2 °C change here saves roughly ${(save2 * 1.9).toLocaleString()} L this month.`;
   }
   if (q.includes("comfort") || q.includes("hot") || q.includes("cold") || q.includes("sleep")) {
     return `24 to 25 °C with the fan on feels the same as 22 °C for most people, and uses about 12% less cooling. Close curtains on the west side after 3 pm so rooms stay cool without a lower setpoint.`;
