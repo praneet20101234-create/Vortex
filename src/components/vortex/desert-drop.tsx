@@ -14,8 +14,8 @@ export function DesertDrop() {
     return () => clearInterval(id);
   }, []);
   return (
-    <div className="text-right leading-tight" title="Desert Drop: desalinated water saved across pilot buildings since 5 Dec">
-      <div className="label !text-[#8fb0bf]">Water saved since 5 Dec</div>
+    <div className="text-right leading-tight" title="Desert Drop: sample counter, simulated data, not measured savings">
+      <div className="label !text-[#8fb0bf]">Water saved (sample data)</div>
       <div className="num mt-1 text-[22px] font-semibold leading-none text-accent">
         {Math.floor(litres).toLocaleString("en-US")}
         <span className="unit">litres</span>

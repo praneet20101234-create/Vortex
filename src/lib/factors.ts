@@ -1,8 +1,8 @@
 /**
  * Footprint factors used by Vortex. The bill reader only extracts numbers from a bill;
- * every footprint figure is computed from these fixed, cited factors.
- * Sources and caveats are listed in docs/problem.md. Treat values marked
- * "assumption" as working estimates until the team confirms a primary source.
+ * every footprint figure is computed from these fixed factors.
+ * Sources, published values and caveats are listed in docs/sources.md. All values
+ * are working estimates until pilot data replaces them.
  */
 export const FACTORS = {
   /** Abu Dhabi grid emission factor, kg CO2e per kWh (assumption, see docs/problem.md). */

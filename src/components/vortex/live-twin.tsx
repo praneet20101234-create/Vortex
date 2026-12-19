@@ -171,7 +171,7 @@ export function LiveTwin() {
           <Figure idle={idle} label="Electricity" sub={`of ${w.coolingKwh.toLocaleString()} kWh used for cooling`}>
             <AnimatedNumber value={w.savedKwh} suffix=" kWh" />
           </Figure>
-          <Figure idle={idle} label="Desalinated water" sub="from Mirfa and Shuweihat" tone="text-water">
+          <Figure idle={idle} label="Desalinated water" sub="estimate, see docs/sources.md" tone="text-water">
             <AnimatedNumber value={w.savedWater} suffix=" litres" />
           </Figure>
           <Figure idle={idle} label="CO₂" sub="Abu Dhabi grid" tone="text-good">

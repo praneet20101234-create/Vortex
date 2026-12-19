@@ -162,8 +162,8 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
           <dl className="mx-auto mt-14 grid max-w-[620px] grid-cols-3 border-y border-hair">
             {[
               ["Electricity", `${fmt(scan.kwh)} kWh`],
-              ["Desalinated water", `${fmt(scan.water_litres)} L`],
-              ["CO₂", `${fmt(scan.co2_kg)} kg`],
+              ["Water (estimate)", `${fmt(scan.water_litres)} L`],
+              ["CO₂ (estimate)", `${fmt(scan.co2_kg)} kg`],
             ].map(([k, v], i) => (
               <div key={k} className={cn("px-3 py-6", i > 0 && "border-l border-hair")}>
                 <dt className="eyebrow !text-[10.5px]">{k}</dt>
