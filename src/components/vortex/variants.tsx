@@ -42,7 +42,7 @@ function SitePicker({ className }: { className?: string }) {
 /* Showroom: dark, full-bleed house drawn like an architect's model.  */
 /* ------------------------------------------------------------------ */
 
-/** Showroom palettes. Change DEFAULT_PALETTE (or open ?p=brass) to recolour every Showroom screen. */
+/** Colour themes. Pick one from the swatches in the header, or open ?p=saffron. */
 export type Palette = {
   bg: string;
   fg?: string;
@@ -62,14 +62,54 @@ export const PALETTES: Record<string, Palette> = {
 };
 export const DEFAULT_PALETTE = "lavender";
 
-function usePalette(): Palette {
+// Brighter themes for daylight screens and projectors.
+PALETTES.saffron = { bg: "#F2A541", fg: "#1A1410", hero: "#1A1410", accent: "#12355B", waste: "#8E2B12", scene: { bg: "#F2A541", ground: "#E89A35", sky: "#B86F1C", grid1: "#DC9030", grid2: "#E5973A", slab: "#FBF3E4" } };
+PALETTES.gulf = { bg: "#0E6E6E", fg: "#F4EFE6", hero: "#F4EFE6", accent: "#F2C14E", waste: "#F07A55", scene: { bg: "#0E6E6E", ground: "#0C6363", sky: "#2E9A92", grid1: "#137777", grid2: "#106C6C", slab: "#F4EFE6" } };
+PALETTES.coral = { bg: "#EE6C5B", fg: "#1B1414", hero: "#1B1414", accent: "#1F4E3D", waste: "#5A1A0D", scene: { bg: "#EE6C5B", ground: "#E36252", sky: "#B4473A", grid1: "#DB5D4E", grid2: "#E66556", slab: "#FBEFE8" } };
+
+export const THEMES: { id: string; label: string }[] = [
+  { id: "lavender", label: "Lavender" },
+  { id: "saffron", label: "Saffron" },
+  { id: "gulf", label: "Gulf" },
+  { id: "coral", label: "Coral" },
+  { id: "dusk", label: "Dusk" },
+];
+
+function usePalette(): [string, (n: string) => void] {
   const [name, setName] = React.useState(DEFAULT_PALETTE);
   React.useEffect(() => {
     const w = window as unknown as { __VORTEX_PALETTE__?: string };
-    const n = new URLSearchParams(window.location.search).get("p") ?? w.__VORTEX_PALETTE__;
+    let saved: string | null = null;
+    try { saved = localStorage.getItem("vortex-theme"); } catch {}
+    const n = new URLSearchParams(window.location.search).get("p") ?? saved ?? w.__VORTEX_PALETTE__;
     if (n && PALETTES[n]) setName(n);
   }, []);
-  return PALETTES[name];
+  const choose = (n: string) => {
+    setName(n);
+    try { localStorage.setItem("vortex-theme", n); } catch {}
+  };
+  return [name, choose];
+}
+
+function ThemePicker({ value, onChange }: { value: string; onChange: (n: string) => void }) {
+  return (
+    <div className="hidden items-center gap-1.5 lg:flex" role="radiogroup" aria-label="Colour theme">
+      {THEMES.map((t) => (
+        <button
+          key={t.id}
+          role="radio"
+          aria-checked={value === t.id}
+          title={t.label}
+          onClick={() => onChange(t.id)}
+          className={cn(
+            "h-4 w-4 border border-[var(--sr-fg)]/30 transition-transform hover:scale-110",
+            value === t.id && "outline outline-1 outline-offset-2 outline-[var(--sr-fg)]"
+          )}
+          style={{ background: PALETTES[t.id].bg }}
+        />
+      ))}
+    </div>
+  );
 }
 
 function paletteVars(p: Palette) {
@@ -84,7 +124,8 @@ const COORDS: Record<string, string> = {
 
 export function ShowroomShell({ view, setView, children }: ShellProps) {
   const { demoMode } = useVortex();
-  const palette = usePalette();
+  const [paletteName, setPaletteName] = usePalette();
+  const palette = PALETTES[paletteName];
   const home = view === "home";
   const nav: { id: ShellView; label: string }[] = [
     { id: "home", label: "Home" },
@@ -109,7 +150,10 @@ export function ShowroomShell({ view, setView, children }: ShellProps) {
               );
             })}
           </nav>
-          <SitePicker className="justify-self-end text-[14px] text-[var(--sr-fg)]/75" />
+          <div className="flex items-center gap-6 justify-self-end">
+            <ThemePicker value={paletteName} onChange={setPaletteName} />
+            <SitePicker className="text-[14px] text-[var(--sr-fg)]/75" />
+          </div>
         </div>
       </header>
       {home ? (
