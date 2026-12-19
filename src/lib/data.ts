@@ -74,12 +74,12 @@ const campBaseline = [402, 410, 398, 405, 412, 420, 415, 408, 401, 399, 410, 418
 export const BUILDINGS: Building[] = [
   {
     id: "ruwais-villa",
-    name: "Al Hameli Family Villa",
+    name: "Sample Family Villa",
     area: "Ruwais, Al Dhafra",
     type: "Villa, 2 floors",
     floors: 2,
     cols: 3,
-    owner: "Khalid Al Hameli",
+    owner: "Ahmed (owner)",
     tenant: "Family of 6",
     outsideC: 29,
     monthlyKwh: monthly(52_000, 0.33),
