@@ -2,12 +2,12 @@ import Anthropic from "@anthropic-ai/sdk";
 
 export const MODEL = process.env.VORTEX_MODEL || "claude-opus-5-5";
 
-export function hasClaude() {
+export function hasApiKey() {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
 let client: Anthropic | null = null;
-export function claude() {
+export function modelClient() {
   if (!client) client = new Anthropic({ timeout: 45_000, maxRetries: 1 });
   return client;
 }

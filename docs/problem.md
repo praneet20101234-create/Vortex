@@ -12,7 +12,7 @@ In the UAE, air conditioning is the single biggest use of electricity in buildin
 
 ## Factors the app uses
 
-The AI only reads numbers from the bill. Every footprint number is computed from these fixed factors in `src/lib/factors.ts`, so the model never invents a footprint.
+The model only reads numbers from the bill. Every footprint number is computed from these fixed factors in `src/lib/factors.ts`, so the model never invents a footprint.
 
 | Factor | Value in app | Status |
 |---|---|---|

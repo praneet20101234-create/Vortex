@@ -14,12 +14,12 @@ We put the working core (scan a bill, see the cooling footprint, get a Heat Plan
 ## What they told us
 
 - The idea was clear straight away: a bill turned into the cooling, water and brine behind it.
-- The interface felt too complex and "too AI-looking" for a home owner: eight tabs was too many.
+- The interface felt too complex and "too generic" for a home owner: eight tabs was too many.
 
 ## What we changed because of it
 
 - Cut eight tabs down to one home page: the bill, three actions next to the 3D building, and the percent saved. Scan and Ask moved into the header; detail screens moved to the footer.
-- Rebuilt the visual style twice with the team's feedback (a darker, product-like "Showroom" layout with a lavender palette) to make it feel less generic. This work is on the branch `claude/project-thread-ygbp03`.
+- Rebuilt the visual style twice with the team's feedback (a darker, product-like "Showroom" layout with a lavender palette) to make it feel less generic. This is now the live design.
 - Replaced jargon with plain copy and kept the three weekly actions as the main thing to do.
 
 Before and after screenshots of the simplification are kept by the team and shown in the demo video and deck.

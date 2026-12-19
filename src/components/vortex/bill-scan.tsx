@@ -150,7 +150,7 @@ export function BillScan({ onDone }: { onDone?: () => void }) {
         <div className="animate-in">
           <p className="eyebrow">
             {scan.utility.split(" (")[0]} · {new Date(scan.billing_month + "-01").toLocaleString("en-GB", { month: "long", year: "numeric" })}
-            {scan.source === "claude" ? " · read by Claude" : " · sample bill"}
+            {scan.source === "scan" ? " · read from your bill" : " · sample bill"}
           </p>
           <h1 className="display mt-8 text-[clamp(64px,9vw,112px)] leading-none text-midnight">
             {scan.cooling_share_pct}

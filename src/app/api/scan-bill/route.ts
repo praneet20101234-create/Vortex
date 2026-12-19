@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import { claude, hasClaude, BASE_PARAMS } from "@/lib/claude";
+import { modelClient, hasApiKey, BASE_PARAMS } from "@/lib/model-client";
 import { demoScan } from "@/lib/data";
 import { footprint } from "@/lib/factors";
 import type { ScanResult } from "@/lib/types";
@@ -68,9 +68,9 @@ export async function POST(req: Request) {
   const demo = req.headers.get("x-demo-mode") === "1" || form?.get("demo") === "1";
   const file = form?.get("file");
 
-  if (demo || !hasClaude() || !(file instanceof File)) {
+  if (demo || !hasApiKey() || !(file instanceof File)) {
     await new Promise((r) => setTimeout(r, 900));
-    return NextResponse.json({ result: demoScan(), fallback: !demo && !hasClaude() ? "no-api-key" : undefined });
+    return NextResponse.json({ result: demoScan(), fallback: !demo && !hasApiKey() ? "no-api-key" : undefined });
   }
 
   const bytes = Buffer.from(await file.arrayBuffer());
@@ -97,17 +97,17 @@ export async function POST(req: Request) {
         };
 
   try {
-    const msg = await claude().beta.messages.create({
+    const msg = await modelClient().beta.messages.create({
       ...BASE_PARAMS,
       max_tokens: 4000,
       messages: [{ role: "user", content: [media, { type: "text", text: PROMPT }] }],
     });
     if (msg.stop_reason === "refusal") throw new Error("The model declined to read this file");
     const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-    return NextResponse.json({ result: toResult(parseJson(text), "claude") });
+    return NextResponse.json({ result: toResult(parseJson(text), "scan") });
   } catch (err) {
     const message =
-      err instanceof Anthropic.APIError ? `Claude API error ${err.status}` : err instanceof Error ? err.message : "Scan failed";
+      err instanceof Anthropic.APIError ? `Model API error ${err.status}` : err instanceof Error ? err.message : "Scan failed";
     // Stage safety: fall back to the cached scan so the demo never dead-ends.
     return NextResponse.json({ result: demoScan(), fallback: message });
   }

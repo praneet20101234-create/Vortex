@@ -34,7 +34,6 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Vortex demo</title>
-<meta name="claude:search" content="Offline demo of Vortex, a tool that reads a UAE electricity bill and shows how much went to cooling, the desalinated water behind it, and a weekly plan to cut it. Includes a 3D building model with a setpoint slider, load charts, a room ranking, a WhatsApp-style plan, a savings statement, an emissions ledger and a chat assistant. Sample data." />
 <style>${fonts}</style>
 <style>:root{--font-fraunces:"Fraunces",Georgia,serif;--font-plex-sans:"IBM Plex Sans",system-ui,sans-serif;--font-plex-mono:"IBM Plex Mono",ui-monospace,monospace;}</style>
 <style>${css}</style>
