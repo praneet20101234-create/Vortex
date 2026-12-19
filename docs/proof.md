@@ -24,9 +24,16 @@ We put the working core (scan a bill, see the cooling footprint, get a Heat Plan
 
 Before and after screenshots of the simplification are kept by the team and shown in the demo video and deck.
 
-## Planned
+## Support emails (19 Dec 2026)
 
-- A support email to Tatweer from Jeetesh Hardashani, sent by the tester from his company address. Not yet sent at the time of writing.
+Four people reviewed Vortex and emailed the Tatweer judging committee (contact@tatweerhackathon.com) to support it, with Praneet in CC. The emails are kept by the team and are not stored in this public repository because they contain personal contact details.
+
+| Name | Role |
+|---|---|
+| Jeetesh Hardashani | Managing Director, Historic Charm Real Estate (operates across the UAE, including Al Dhafra; supports a pilot with properties in Al Dhafra) |
+| Sunil Vadwani | Vice President, New Age Insurance Brokers |
+| Himanshu Madan | Account Partner, IBM Middle East and Africa |
+| Bhavya Madan | UI Designer and Entrepreneur |
 
 ## Pilot readings
 
