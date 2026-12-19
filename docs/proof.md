@@ -7,7 +7,7 @@ We put the working core (scan a bill, see the cooling footprint, get a Heat Plan
 | | |
 |---|---|
 | Date | 15 Dec 2026 |
-| Testers | [FILL: number] people ([FILL: who, e.g. "a villa owner in Ruwais and a parent in Madinat Zayed"]) |
+| Testers | 3 people: Jeetesh Hardashani (Managing Director, Historic Charm Real Estate), Bhavya (designer and growing entrepreneur), Mr Sunil (New Age Insurance Brokers) |
 | What they did | Opened the live demo, scanned a sample bill, explored the 3D building and read the WhatsApp Heat Plan |
 | Consent | Verbal or written consent to record feedback; quotes used without names |
 
@@ -16,8 +16,6 @@ We put the working core (scan a bill, see the cooling footprint, get a Heat Plan
 - The idea was clear straight away: a bill turned into the cooling, water and brine behind it.
 - The interface felt too complex and "too AI-looking" for a home owner: eight tabs was too many.
 
-[FILL: one or two short quotes, e.g. "I didn't know my AC used seawater."]
-
 ## What we changed because of it
 
 - Cut eight tabs down to one home page: the bill, three actions next to the 3D building, and the percent saved. Scan and Ask moved into the header; detail screens moved to the footer.
@@ -25,6 +23,10 @@ We put the working core (scan a bill, see the cooling footprint, get a Heat Plan
 - Replaced jargon with plain copy and kept the three weekly actions as the main thing to do.
 
 Before and after screenshots of the simplification are kept by the team and shown in the demo video and deck.
+
+## Planned
+
+- A support email to Tatweer from Jeetesh Hardashani, sent by the tester from his company address. Not yet sent at the time of writing.
 
 ## Pilot readings
 
