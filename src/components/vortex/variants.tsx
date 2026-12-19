@@ -60,14 +60,16 @@ export const PALETTES: Record<string, Palette> = {
   // Lavender day: a dusty lavender page, ink type, one muted olive for the things you choose.
   lilac: { bg: "#c9c2d5", fg: "#18161c", hero: "#18161c", accent: "#5d5f2c", waste: "#a9492a", scene: { bg: "#c9c2d5", ground: "#beb6cc", sky: "#8c84a0", grid1: "#ada4be", grid2: "#b7afc8", slab: "#f1ece3" } },
 };
-export const DEFAULT_PALETTE = "lavender";
+export const DEFAULT_PALETTE = "voltage";
 
 // Brighter themes for daylight screens and projectors.
+PALETTES.voltage = { bg: "#1C1D1F", fg: "#F2EFE6", hero: "#FFC21A", accent: "#FFC21A", waste: "#FF6B3D", scene: { bg: "#1C1D1F", ground: "#222326", sky: "#4A4B4F", grid1: "#2E3033", grid2: "#26272A", slab: "#EDEAE2" } };
 PALETTES.saffron = { bg: "#F2A541", fg: "#1A1410", hero: "#1A1410", accent: "#12355B", waste: "#8E2B12", scene: { bg: "#F2A541", ground: "#E89A35", sky: "#B86F1C", grid1: "#DC9030", grid2: "#E5973A", slab: "#FBF3E4" } };
 PALETTES.gulf = { bg: "#0E6E6E", fg: "#F4EFE6", hero: "#F4EFE6", accent: "#F2C14E", waste: "#F07A55", scene: { bg: "#0E6E6E", ground: "#0C6363", sky: "#2E9A92", grid1: "#137777", grid2: "#106C6C", slab: "#F4EFE6" } };
 PALETTES.coral = { bg: "#EE6C5B", fg: "#1B1414", hero: "#1B1414", accent: "#1F4E3D", waste: "#5A1A0D", scene: { bg: "#EE6C5B", ground: "#E36252", sky: "#B4473A", grid1: "#DB5D4E", grid2: "#E66556", slab: "#FBEFE8" } };
 
 export const THEMES: { id: string; label: string }[] = [
+  { id: "voltage", label: "Voltage" },
   { id: "lavender", label: "Lavender" },
   { id: "saffron", label: "Saffron" },
   { id: "gulf", label: "Gulf" },
